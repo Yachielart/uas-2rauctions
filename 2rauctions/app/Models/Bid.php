@@ -1,45 +1,42 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-
-class Bid extends Model
+return new class extends Migration
 {
-    use HasFactory;
-
-    protected $fillable = [
-        'auction_id',
-        'user_id',
-        'amount',
-    ];
-
-    protected function casts(): array
+    public function up(): void
     {
-        return [
-            'amount' => 'integer',
-        ];
+        Schema::create('bids', function (Blueprint $table) {
+
+            // Identitas penawaran
+            $table->id();
+
+            // Relasi dengan barang lelang
+            $table->foreignId('auction_id')
+                  ->constrained('auctions')
+                  ->restrictOnDelete();
+
+            // Relasi dengan bidder
+            $table->foreignId('user_id')
+                  ->constrained('users')
+                  ->restrictOnDelete();
+
+            // Nominal penawaran
+            $table->unsignedBigInteger('amount');
+
+            // Timestamp
+            $table->timestamps();
+
+            // Index untuk pencarian penawaran
+            $table->index(['auction_id', 'amount']);
+            $table->index(['user_id', 'auction_id']);
+        });
     }
 
-    // ---------- Relationships ----------
-
-    public function auction(): BelongsTo
+    public function down(): void
     {
-        return $this->belongsTo(Auction::class);
+        Schema::dropIfExists('bids');
     }
-
-    /** Bidder */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    /** Lelang yang dimenangkan bid ini (null jika bukan pemenang) */
-    public function wonAuction(): HasOne
-    {
-        return $this->hasOne(Auction::class, 'winning_bid_id');
-    }
-}
+};
