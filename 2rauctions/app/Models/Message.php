@@ -1,58 +1,52 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class Message extends Model
+return new class extends Migration
 {
-    use HasFactory;
-
-    protected $fillable = [
-        'auction_id',
-        'sender_id',
-        'receiver_id',
-        'message',
-        'read_at',
-    ];
-
-    protected function casts(): array
+    public function up(): void
     {
-        return [
-            'read_at' => 'datetime',
-        ];
+        Schema::create('messages', function (Blueprint $table) {
+
+            // Identitas pesan
+            $table->id();
+
+            // Relasi dengan barang lelang
+            $table->foreignId('auction_id')
+                  ->constrained('auctions')
+                  ->restrictOnDelete();
+
+            // Relasi dengan pengirim
+            $table->foreignId('sender_id')
+                  ->constrained('users')
+                  ->restrictOnDelete();
+
+            // Relasi dengan penerima
+            $table->foreignId('receiver_id')
+                  ->constrained('users')
+                  ->restrictOnDelete();
+
+            // Isi dan status pesan
+            $table->text('message');
+            $table->dateTime('read_at')->nullable();
+
+            // Timestamp
+            $table->timestamps();
+
+            // Index untuk pencarian percakapan
+            $table->index([
+                'auction_id',
+                'sender_id',
+                'receiver_id',
+                'created_at'
+            ]);
+        });
     }
 
-    // ---------- Relationships ----------
-
-    public function auction(): BelongsTo
+    public function down(): void
     {
-        return $this->belongsTo(Auction::class);
+        Schema::dropIfExists('messages');
     }
-
-    public function sender(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'sender_id');
-    }
-
-    public function receiver(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'receiver_id');
-    }
-
-    // ---------- Scopes & helpers ----------
-
-    public function scopeUnread($query)
-    {
-        return $query->whereNull('read_at');
-    }
-
-    public function markAsRead(): void
-    {
-        if ($this->read_at === null) {
-            $this->forceFill(['read_at' => now()])->save();
-        }
-    }
-}
+};
