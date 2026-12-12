@@ -6,20 +6,35 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('bids', function (Blueprint $table) {
+
+            // Identitas penawaran
             $table->id();
+
+            // Relasi dengan barang lelang
+            $table->foreignId('auction_id')
+                  ->constrained('auctions')
+                  ->restrictOnDelete();
+
+            // Relasi dengan bidder
+            $table->foreignId('user_id')
+                  ->constrained('users')
+                  ->restrictOnDelete();
+
+            // Nominal penawaran
+            $table->unsignedBigInteger('amount');
+
+            // Timestamp
             $table->timestamps();
+
+            // Index untuk pencarian penawaran
+            $table->index(['auction_id', 'amount']);
+            $table->index(['user_id', 'auction_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('bids');
