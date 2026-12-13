@@ -21,7 +21,7 @@ Route::get('/contact', function () {
 
 // ================= HALAMAN ADMIN =================
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn() => view('admin.dashboard'))->name('dashboard');
+    Route::get('/dashboard', fn() => view('admin.dashboard'))->name('dashboard');
     Route::get('/user', fn() => view('admin.user.index'))->name('user.index');
     Route::get('/barang', fn() => view('admin.barang.index'))->name('barang.index');
     Route::get('/pemenang', fn() => view('admin.pemenang.index'))->name('pemenang.index');
