@@ -11,13 +11,18 @@ Route::get('/about', function () {
     return view('frontend.about');
 })->name('about');
 
-Route::get('/panduan', function () {
-    return view('frontend.panduan');
-})->name('panduan');
+Route::get('/ikut', function () {
+    return view('frontend.caraikut');
+})->name('caraikut');
 
 Route::get('/contact', function () {
     return view('frontend.contact');
 })->name('contact');
+
+Route::get('/lelangsaya', function () {
+    return view('frontend.lelangsaya');
+})->name('lelang.saya');
+
 
 // ================= HALAMAN ADMIN =================
 Route::prefix('admin')->name('admin.')->group(function () {

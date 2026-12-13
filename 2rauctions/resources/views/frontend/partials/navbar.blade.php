@@ -110,6 +110,9 @@
                     <li>
                         <a class="hover:text-green-600 transition" href="{{ url('/contact') }}">Contact</a>
                     </li>
+<li class="nav-item">
+    <a class="nav-link {{ request()->routeIs('lelang.saya') ? 'active' : '' }} font-semibold text-green-600" href="{{ route('lelang.saya') }}">Lelang Saya</a>
+</li>
                 </ul>
             </div>
         </div>
