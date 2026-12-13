@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class Bids extends Model
+class Bid extends Model
 {
     use HasFactory;
 
@@ -39,6 +39,12 @@ class Bids extends Model
 
     /** Lelang yang dimenangkan bid ini (null jika bukan pemenang) */
     public function wonAuction(): HasOne
+    {
+        return $this->hasOne(Auction::class, 'winning_bid_id');
+    }
+
+    // Relasi dengan lelang yang dimenangkan
+    public function winningAuction(): HasOne
     {
         return $this->hasOne(Auction::class, 'winning_bid_id');
     }
