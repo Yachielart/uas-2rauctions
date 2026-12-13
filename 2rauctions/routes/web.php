@@ -2,6 +2,35 @@
 
 use Illuminate\Support\Facades\Route;
 
+// ================= HALAMAN FRONTEND =================
 Route::get('/', function () {
-    return view('welcome');
+    return view('frontend.index');
+})->name('home');
+
+Route::get('/about', function () {
+    return view('frontend.about');
+})->name('about');
+
+Route::get('/panduan', function () {
+    return view('frontend.panduan');
+})->name('panduan');
+
+Route::get('/contact', function () {
+    return view('frontend.contact');
+})->name('contact');
+
+// ================= HALAMAN ADMIN =================
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', fn() => view('admin.dashboard'))->name('dashboard');
+    Route::get('/user', fn() => view('admin.user.index'))->name('user.index');
+    Route::get('/barang', fn() => view('admin.barang.index'))->name('barang.index');
+    Route::get('/pemenang', fn() => view('admin.pemenang.index'))->name('pemenang.index');
+    Route::get('/kontak', fn() => view('admin.contact.index'))->name('contact.index');
 });
+
+// Alias agar bisa diakses langsung tanpa /admin (opsional)
+Route::get('/dashboard', fn() => view('admin.dashboard'));
+Route::get('/user', fn() => view('admin.user.index'));
+Route::get('/barang', fn() => view('admin.barang.index'));
+Route::get('/pemenang', fn() => view('admin.pemenang.index'));
+Route::get('/kontak', fn() => view('admin.contact.index'));
