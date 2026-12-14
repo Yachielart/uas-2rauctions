@@ -1,376 +1,220 @@
 @extends('frontend.layouts.app')
 
-@section('title', 'Beranda - 2RAuctions')
-
-@push('styles')
-<style>
-    /* Hilangkan ikon error bawaan Bootstrap */
-    .form-control.is-invalid,
-    .was-validated .form-control:invalid {
-        background-image: none !important;
-        padding-right: 12px !important;
-    }
-
-    /* Pesan error di bawah input */
-    .invalid-feedback {
-        display: none;
-        width: 100%;
-        margin-top: 5px;
-        font-size: 14px;
-        color: #dc3545;
-    }
-
-    .was-validated .form-control:invalid ~ .invalid-feedback {
-        display: block;
-    }
-
-    .was-validated .relative:has(.form-control:invalid) + .invalid-feedback {
-        display: block;
-    }
-
-    /* Posisi tombol Show */
-    [data-toggle-password] {
-        z-index: 2;
-    }
-</style>
-@endpush
+@section('title', '2RAuctions - Online Auction Platform')
 
 @section('content')
+<section class="mt-8">
+    <div class="container">
+        <div class="rounded-lg relative overflow-hidden"
+            style="background: url('{{ asset('frontend/assets/images/slider/slide-1.jpg') }}') no-repeat; background-size: cover; background-position: center;">
+            <div class="lg:py-24 md:py-16 py-10 lg:px-12 px-6 lg:w-1/2">
+                <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-yellow-400 text-gray-900 mb-4">
+                    Live Online Auctions
+                </span>
+                <h1 class="text-gray-900 text-3xl md:text-5xl font-bold leading-tight mb-4">
+                    Discover Exclusive Items &amp; Win Your Bid
+                </h1>
+                <p class="text-gray-600 text-base md:text-lg mb-6">
+                    Place real-time bids transparently or list your own items for auction with ease.
+                </p>
+                <a href="#daily-best-sells"
+                    class="btn inline-flex items-center gap-x-2 bg-gray-800 text-white border-gray-800 hover:bg-gray-900 px-5 py-2.5 rounded-lg font-medium">
+                    Explore Auctions &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
 
-    <!-- Hero Section -->
-    <section class="mt-8">
-        <div class="container">
-            <div class="swiper-container swiper" id="swiper-1" data-pagination-type="" data-speed="400"
-                data-space-between="100" data-pagination="true" data-navigation="false" data-autoplay="true"
-                data-autoplay-delay="3000" data-effect="fade"
-                data-breakpoints='{"480": {"slidesPerView": 1}, "768": {"slidesPerView": 1}, "1024": {"slidesPerView": 1}}'>
+<!-- FEATURED CATEGORIES (Static visual showcase — non-interactive) -->
+<section class="my-10">
+    <div class="container">
+        <div class="mb-6">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-900">Featured Categories</h2>
+        </div>
 
-                <div class="swiper-wrapper pb-8">
-                    <!-- Slide 1 -->
-                    <div class="swiper-slide rounded-lg"
-                        style="background: url({{ asset('frontend/assets/images/slider/slide-1.jpg') }}) no-repeat; background-size: cover; border-radius: 0.5rem; background-position: center">
-                        <div class="lg:py-32 p-12 lg:pl-12 xl:w-2/5 md:w-3/5">
-                            <span
-                                class="inline-block p-2 text-sm align-baseline leading-none rounded-lg bg-yellow-500 text-gray-900 font-semibold">
-                                Opening Sale Discount 50%
-                            </span>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            @forelse ($auctions as $showcase)
+                @php
+                    $showcaseImg = \Illuminate\Support\Str::startsWith($showcase->image, 'frontend/')
+                        ? asset($showcase->image)
+                        : asset('storage/' . $showcase->image);
+                @endphp
+                <div class="border border-gray-300 rounded-lg bg-white p-4 text-center select-none pointer-events-none">
+                    <div class="flex justify-center items-center h-28 mb-3">
+                        <img src="{{ $showcaseImg }}" alt="{{ $showcase->name }}" class="max-h-24 w-auto object-contain" />
+                    </div>
+                    <div class="text-sm font-medium text-gray-700 truncate">{{ $showcase->name }}</div>
+                </div>
+            @empty
+                <div class="col-span-full text-sm text-gray-500">No featured items available yet.</div>
+            @endforelse
+        </div>
+    </div>
+</section>
 
-                            <div class="my-7 flex flex-col gap-2">
-                                <h1 class="text-gray-900 text-xl lg:text-5xl font-bold leading-tight">
-                                    SuperMarket For Fresh Grocery
-                                </h1>
+<!-- DAILY BEST SELLS (Click card / button to join auction & place bid) -->
+<section class="my-10" id="daily-best-sells">
+    <div class="container">
+        <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-xl md:text-2xl font-bold text-gray-900">Daily Best Sells</h2>
+            @if(request('q'))
+                <a href="{{ route('home') }}" class="text-sm text-green-600 hover:underline">Clear Search ({{ request('q') }})</a>
+            @endif
+        </div>
 
-                                <p class="text-md font-light">
-                                    Introduced a new model for online grocery shopping and convenient home delivery.
-                                </p>
-                            </div>
-
-                            <a href="#!"
-                                class="btn inline-flex items-center gap-x-2 bg-gray-800 text-white border-gray-800 disabled:opacity-50 disabled:pointer-events-none hover:text-white hover:bg-gray-900 hover:border-gray-900 active:bg-gray-900 active:border-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300">
-                                Shop Now
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="icon icon-tabler icon-tabler-arrow-right inline-block"
-                                    width="14" height="14" viewBox="0 0 24 24"
-                                    stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path d="M5 12l14 0" />
-                                    <path d="M13 18l6 -6" />
-                                    <path d="M13 6l6 6" />
-                                </svg>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-lg p-6 flex flex-col justify-between min-h-[380px]"
+                style="background: url('{{ asset('frontend/assets/images/banner/banner-deal.jpg') }}') no-repeat; background-size: cover; background-position: center;">
+                <div>
+                    <h3 class="text-white text-2xl font-bold mb-2">Top Live Auctions Today.</h3>
+                    <p class="text-gray-200 text-sm mb-5">Place the highest bid before the countdown ends.</p>
+                    @auth
+                        @if(!auth()->user()->isAdmin())
+                            <a href="{{ route('my-auctions.create') }}"
+                                class="btn inline-flex items-center gap-x-2 bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded-lg text-sm font-medium">
+                                List an Item &rarr;
                             </a>
-                        </div>
-                    </div>
+                        @endif
+                    @else
+                        <a href="{{ route('login') }}"
+                            class="btn inline-flex items-center gap-x-2 bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded-lg text-sm font-medium">
+                            Sign In to Bid &rarr;
+                        </a>
+                    @endauth
+                </div>
+            </div>
 
-                    <!-- Slide 2 -->
-                    <div class="swiper-slide rounded-lg"
-                        style="background: url({{ asset('frontend/assets/images/slider/slider-2.jpg') }}) no-repeat; background-size: cover; border-radius: 0.5rem; background-position: center">
-                        <div class="lg:py-32 lg:pl-12 lg:pr-6 px-12 py-12 xl:w-2/5 md:w-3/5">
-                            <span
-                                class="inline-block p-2 text-sm align-baseline leading-none rounded-lg bg-yellow-500 text-gray-900 font-semibold">
-                                Free Shipping - orders over $100
-                            </span>
-                            <div class="my-7 flex flex-col gap-2">
-                                <h2 class="text-gray-900 text-xl lg:text-5xl font-bold leading-tight">
-                                    Free Shipping on <br /> orders over <span class="text-green-600">$100</span>
-                                </h2>
-                                <p class="text-md font-light">
-                                    Free Shipping to First-Time Customers Only, After promotions and discounts are applied.
-                                </p>
-                            </div>
-                            <a href="#!"
-                                class="btn inline-flex items-center gap-x-2 bg-gray-800 text-white border-gray-800 hover:text-white hover:bg-gray-900">
-                                Shop Now
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="icon icon-tabler icon-tabler-arrow-right inline-block"
-                                    width="14" height="14" viewBox="0 0 24 24"
-                                    stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path d="M5 12l14 0" />
-                                    <path d="M13 18l6 -6" />
-                                    <path d="M13 6l6 6" />
-                                </svg>
+            @forelse ($auctions as $auction)
+                @php
+                    $highest   = $auction->bids_max_amount ?? $auction->starting_price;
+                    $isStarted = now()->gte($auction->start_time);
+                    $imgUrl    = \Illuminate\Support\Str::startsWith($auction->image, 'frontend/')
+                        ? asset($auction->image)
+                        : asset('storage/' . $auction->image);
+                @endphp
+
+                <div class="border border-gray-300 rounded-lg bg-white p-4 flex flex-col justify-between hover:border-green-600 transition">
+                    <div>
+                        <a href="{{ route('auctions.show', $auction->id) }}" class="relative flex justify-center items-center h-44 mb-3 overflow-hidden">
+                            <img src="{{ $imgUrl }}" alt="{{ $auction->name }}" class="max-h-40 w-auto object-contain" />
+                        </a>
+
+                        <div class="text-xs text-gray-500 mb-1">{{ $auction->category }}</div>
+
+                        <h3 class="text-base font-semibold text-gray-900 mb-1 line-clamp-1">
+                            <a href="{{ route('auctions.show', $auction->id) }}" class="hover:text-green-600">
+                                {{ $auction->name }}
                             </a>
-                        </div>
-                    </div>
-                </div>
+                        </h3>
 
-                <!-- Pagination -->
-                <div class="swiper-pagination !bottom-14"></div>
-
-                <!-- Navigation -->
-                <div class="swiper-navigation">
-                    <div class="swiper-button-next"></div>
-                    <div class="swiper-button-prev"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Featured Categories -->
-    <section class="mt-8">
-        <div class="container">
-            <div class="flex flex-wrap">
-                <div class="w-full">
-                    <h2 class="text-lg absolute z-10">Featured Categories</h2>
-                </div>
-            </div>
-
-            <div class="swiper-container swiper" id="swiper-categories" data-pagination-type="" data-speed="400"
-                data-space-between="20" data-pagination="false" data-navigation="true" data-autoplay="true"
-                data-autoplay-delay="3000" data-effect="slide"
-                data-breakpoints='{"480": {"slidesPerView": 2}, "768": {"slidesPerView": 3}, "1024": {"slidesPerView": 6}}'>
-
-                <div class="swiper-wrapper py-12">
-                    <div class="swiper-slide">
-                        <a href="#!">
-                            <div
-                                class="relative rounded-lg break-words border bg-white border-gray-300 transition duration-75 hover:transition hover:duration-500 ease-in-out hover:border-green-600 hover:shadow-md">
-                                <div class="py-8 text-center">
-                                    <img src="{{ asset('frontend/assets/images/category/category-dairy-bread-eggs.jpg') }}"
-                                        alt="Dairy, Bread & Eggs" class="mb-3 m-auto" />
-                                    <div class="text-base">Dairy, Bread & Eggs</div>
-                                </div>
+                        <div class="flex justify-between items-center mt-2 mb-3">
+                            <div>
+                                <span class="text-gray-900 font-bold text-base">
+                                    Rp {{ number_format($highest, 0, ',', '.') }}
+                                </span>
+                                @if ($auction->bids_max_amount)
+                                    <span class="block text-xs text-gray-400 line-through">
+                                        Rp {{ number_format($auction->starting_price, 0, ',', '.') }}
+                                    </span>
+                                @endif
                             </div>
-                        </a>
-                    </div>
-
-                    <div class="swiper-slide">
-                        <a href="#!">
-                            <div
-                                class="relative rounded-lg break-words border bg-white border-gray-300 transition duration-75 hover:transition hover:duration-500 ease-in-out hover:border-green-600 hover:shadow-md">
-                                <div class="py-8 text-center">
-                                    <img src="{{ asset('frontend/assets/images/category/category-snack-munchies.jpg') }}"
-                                        alt="Snack & Munchies" class="mb-3 m-auto" />
-                                    <div class="text-base">Snack & Munchies</div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div class="swiper-slide">
-                        <a href="#!">
-                            <div
-                                class="relative rounded-lg break-words border bg-white border-gray-300 transition duration-75 hover:transition hover:duration-500 ease-in-out hover:border-green-600 hover:shadow-md">
-                                <div class="py-8 text-center">
-                                    <img src="{{ asset('frontend/assets/images/category/category-bakery-biscuits.jpg') }}"
-                                        alt="Bakery & Biscuits" class="mb-3 m-auto" />
-                                    <div class="text-base">Bakery & Biscuits</div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div class="swiper-slide">
-                        <a href="#!">
-                            <div
-                                class="relative rounded-lg break-words border bg-white border-gray-300 transition duration-75 hover:transition hover:duration-500 ease-in-out hover:border-green-600 hover:shadow-md">
-                                <div class="py-8 text-center">
-                                    <img src="{{ asset('frontend/assets/images/category/category-instant-food.jpg') }}"
-                                        alt="Instant Food" class="mb-3 m-auto" />
-                                    <div class="text-base">Instant Food</div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div class="swiper-slide">
-                        <a href="#!">
-                            <div
-                                class="relative rounded-lg break-words border bg-white border-gray-300 transition duration-75 hover:transition hover:duration-500 ease-in-out hover:border-green-600 hover:shadow-md">
-                                <div class="py-8 text-center">
-                                    <img src="{{ asset('frontend/assets/images/category/category-tea-coffee-drinks.jpg') }}"
-                                        alt="Tea, Coffee & Drinks" class="mb-3 m-auto" />
-                                    <div class="text-base">Tea, Coffee & Drinks</div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-
-                    <div class="swiper-slide">
-                        <a href="#!">
-                            <div
-                                class="relative rounded-lg break-words border bg-white border-gray-300 transition duration-75 hover:transition hover:duration-500 ease-in-out hover:border-green-600 hover:shadow-md">
-                                <div class="py-8 text-center">
-                                    <img src="{{ asset('frontend/assets/images/category/category-fruits-vegetables.jpg') }}"
-                                        alt="Fruits & Vegetables" class="mb-3 m-auto" />
-                                    <div class="text-base">Fruits & Vegetables</div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Pagination -->
-                <div class="swiper-pagination"></div>
-
-                <!-- Navigation -->
-                <div class="swiper-navigation">
-                    <div class="swiper-button-next top-[28px]"></div>
-                    <div class="swiper-button-prev top-[28px] !right-0 !left-auto mx-10"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Daily Best Sells -->
-    <section>
-        <div class="container">
-            <div class="flex flex-wrap">
-                <div class="md:w-full mb-6">
-                    <h2 class="text-lg">Daily Best Sells</h2>
-                </div>
-            </div>
-
-            <div class="block w-full overflow-x-auto scrolling-touch pb-6">
-                <div class="xl:grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-4 flex-nowrap flex">
-
-                    <!-- Banner -->
-                    <div class="flex-0 block w-full md:w-auto">
-                        <div class="pt-8 px-6 rounded-lg"
-                            style="background: url({{ asset('frontend/assets/images/banner/banner-deal.jpg') }}) no-repeat; background-size: cover; height: 470px">
-
-                            <div class="flex flex-col gap-5">
-                                <div class="flex flex-col gap-2">
-                                    <h3 class="text-lg text-white">
-                                        100% Organic Coffee Beans.
-                                    </h3>
-
-                                    <p class="text-white text-base">
-                                        Get the best deal before close.
-                                    </p>
-                                </div>
-
-                                <div>
-                                    <a href="#!"
-                                        class="btn inline-flex items-center gap-x-2 bg-green-600 text-white border-green-600 disabled:opacity-50 disabled:pointer-events-none hover:text-white hover:bg-green-700 hover:border-green-700 active:bg-green-700 active:border-green-700 focus:outline-none focus:ring-4 focus:ring-green-300">
-                                        <span>Shop Now</span>
-                                        <span>
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                class="icon icon-tabler icon-tabler-arrow-right"
-                                                width="14" height="14" viewBox="0 0 24 24"
-                                                stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path d="M5 12l14 0"></path>
-                                                <path d="M13 18l6 -6"></path>
-                                                <path d="M13 6l6 6"></path>
-                                            </svg>
-                                        </span>
-                                    </a>
-                                </div>
-                            </div>
+                            <span class="text-xs font-medium text-yellow-600">
+                                &#9733; {{ $auction->bids_count }} {{ \Illuminate\Support\Str::plural('Bid', $auction->bids_count) }}
+                            </span>
                         </div>
                     </div>
 
-                    <!-- LOOP: kartu produk best seller harian -->
-                    <div class="flex-0 block w-full md:w-auto">
-                        <div
-                            class="relative flex flex-col min-w-0 rounded-lg break-words border bg-white border-gray-300 card-product">
+                    <div>
+                        @auth
+                            @if (auth()->user()->isAdmin())
+                                <a href="{{ route('auctions.show', $auction->id) }}"
+                                    class="block text-center w-full py-2 px-3 rounded-lg bg-gray-200 text-gray-700 text-sm font-medium">
+                                    View Details
+                                </a>
+                            @elseif ((int) $auction->user_id === (int) auth()->id())
+                                <a href="{{ route('my-auctions.index') }}"
+                                    class="block text-center w-full py-2 px-3 rounded-lg border border-green-600 text-green-600 hover:bg-green-50 text-sm font-medium">
+                                    Your Listing
+                                </a>
+                            @elseif (! $isStarted)
+                                <button type="button" disabled
+                                    class="w-full py-2 px-3 rounded-lg bg-yellow-100 text-yellow-800 text-sm font-medium cursor-not-allowed">
+                                    Starts at {{ $auction->start_time->format('H:i') }}
+                                </button>
+                            @else
+                                <a href="{{ route('auctions.show', $auction->id) }}"
+                                    class="block text-center w-full py-2 px-3 rounded-lg bg-green-600 text-white hover:bg-green-700 text-sm font-medium">
+                                    + Place Bid
+                                </a>
+                            @endif
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="block text-center w-full py-2 px-3 rounded-lg bg-green-600 text-white hover:bg-green-700 text-sm font-medium">
+                                + Place Bid
+                            </a>
+                        @endauth
 
-                            <div class="flex-auto p-4">
-
-                                <!-- Gambar Produk -->
-                                <div class="text-center relative flex justify-center">
-                                    <a href="#!" data-bs-toggle="modal" data-bs-target="#quickViewModal">
-                                        <img src="{{ asset('frontend/assets/images/products/product-img-11.jpg') }}"
-                                            alt="Roast Ground Coffee" class="mb-3 m-auto" />
-                                    </a>
-                                </div>
-
-                                <div class="flex flex-col gap-3">
-                                    <a href="#!" class="text-decoration-none text-gray-500">
-                                        <small>Tea, Coffee & Drinks</small>
-                                    </a>
-
-                                    <div class="flex flex-col gap-2">
-                                        <h3 class="text-base truncate">
-                                            <a href="#!" data-bs-toggle="modal" data-bs-target="#quickViewModal">Roast Ground Coffee</a>
-                                        </h3>
-
-                                        <div class="flex justify-between items-center">
-                                            <div>
-                                                <span class="text-gray-900 font-semibold">$13</span>
-                                                <span class="line-through text-gray-500">$18</span>
-                                            </div>
-
-                                            <div>
-                                                <div class="flex items-center">
-                                                    <small class="text-yellow-500 flex items-center">
-                                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                                            class="icon icon-tabler icon-tabler-star-filled"
-                                                            width="14" height="14" viewBox="0 0 24 24"
-                                                            stroke-width="2" stroke="currentColor" fill="none"
-                                                            stroke-linecap="round" stroke-linejoin="round">
-                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                            <path
-                                                                d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"
-                                                                stroke-width="0" fill="currentColor" />
-                                                        </svg>
-                                                    </small>
-
-                                                    <span class="text-gray-700 text-sm ml-2">4.5</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Tombol Pemicu Quick View Modal -->
-                                    <div class="grid">
-                                        <button type="button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#quickViewModal"
-                                            class="btn bg-green-600 text-white border-green-600 disabled:opacity-50 disabled:pointer-events-none hover:text-white hover:bg-green-700 hover:border-green-700 active:bg-green-700 active:border-green-700 focus:outline-none focus:ring-4 focus:ring-green-300">
-
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                class="icon icon-tabler icon-tabler-plus"
-                                                width="14" height="14" viewBox="0 0 24 24"
-                                                stroke-width="3" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                                                <path d="M12 5l0 14"></path>
-                                                <path d="M5 12l14 0"></path>
-                                            </svg>
-
-                                            Add to Cart
-                                        </button>
-                                    </div>
-
-                                    <div class="flex justify-start text-center">
-                                        <div class="deals-countdown w-full"
-                                            data-countdown="2028/10/10 00:00:00">
-                                        </div>
-                                    </div>
-                                </div>
+                        <div class="grid grid-cols-4 gap-1.5 mt-3 text-center countdown-box"
+                            data-endtime="{{ $auction->end_time->toIso8601String() }}">
+                            <div class="border border-gray-200 rounded py-1.5">
+                                <span class="block text-xs font-bold text-gray-800 cd-days">0</span>
+                                <span class="block text-[10px] text-gray-500">Days</span>
+                            </div>
+                            <div class="border border-gray-200 rounded py-1.5">
+                                <span class="block text-xs font-bold text-gray-800 cd-hours">0</span>
+                                <span class="block text-[10px] text-gray-500">Hours</span>
+                            </div>
+                            <div class="border border-gray-200 rounded py-1.5">
+                                <span class="block text-xs font-bold text-gray-800 cd-mins">0</span>
+                                <span class="block text-[10px] text-gray-500">Mins</span>
+                            </div>
+                            <div class="border border-gray-200 rounded py-1.5">
+                                <span class="block text-xs font-bold text-gray-800 cd-secs">0</span>
+                                <span class="block text-[10px] text-gray-500">Sec</span>
                             </div>
                         </div>
                     </div>
-                    <!-- END LOOP -->
-
                 </div>
-            </div>
+            @empty
+                <div class="col-span-3 border border-gray-300 rounded-lg p-8 text-center text-gray-500 flex items-center justify-center">
+                    No active auctions available right now.
+                </div>
+            @endforelse
         </div>
-    </section>
 
+        <div class="mt-6">
+            {{ $auctions->links() }}
+        </div>
+    </div>
+</section>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function updateCountdowns() {
+        const now = new Date().getTime();
+        document.querySelectorAll('.countdown-box').forEach(function (box) {
+            const endTime = new Date(box.getAttribute('data-endtime')).getTime();
+            const diff = endTime - now;
+
+            if (diff <= 0) {
+                box.querySelector('.cd-days').textContent = '0';
+                box.querySelector('.cd-hours').textContent = '0';
+                box.querySelector('.cd-mins').textContent = '0';
+                box.querySelector('.cd-secs').textContent = '0';
+                return;
+            }
+
+            box.querySelector('.cd-days').textContent  = Math.floor(diff / (1000 * 60 * 60 * 24));
+            box.querySelector('.cd-hours').textContent = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            box.querySelector('.cd-mins').textContent  = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            box.querySelector('.cd-secs').textContent  = Math.floor((diff % (1000 * 60)) / 1000);
+        });
+    }
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+});
+</script>
+@endpush

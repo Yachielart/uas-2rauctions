@@ -1,7 +1,6 @@
-
 @extends('frontend.layouts.app')
 
-@section('title', 'Hubungi Admin - E-Auction')
+@section('title', 'Hubungi Admin - 2RAuctions')
 
 @push('styles')
 <style>
@@ -162,9 +161,7 @@
     <!-- HEADER -->
     <section>
         <div class="container">
-
             <div class="contact-header">
-
                 <span class="inline-block bg-white text-green-600 text-sm font-semibold px-4 py-2 rounded-lg mb-4">
                     Pusat Bantuan E-Auction
                 </span>
@@ -178,25 +175,18 @@
                     Kirimkan pesan kepada admin kami melalui formulir berikut.
                     Kami akan berusaha membantu menyelesaikan kebutuhan Anda.
                 </p>
-
             </div>
-
         </div>
     </section>
 
-
     <!-- CONTACT FORM -->
     <section class="py-12">
-
         <div class="container">
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 <!-- FORM KIRIM PESAN -->
                 <div class="lg:col-span-2">
-
                     <div class="contact-card">
-
                         <h2 class="contact-title">
                             Kirim Pesan
                         </h2>
@@ -206,127 +196,99 @@
                             pesan kepada admin.
                         </p>
 
-                        <form id="contactForm" class="contact-form">
+                        @if (session('success'))
+                            <div class="mb-5 p-3 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">
+                                {{ session('success') }}
+                            </div>
+                        @endif
+
+                        @if ($errors->any())
+                            <div class="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                                {{ $errors->first() }}
+                            </div>
+                        @endif
+
+                        <form action="{{ route('contact.store') }}" method="POST" class="contact-form">
+                            @csrf
 
                             <!-- Nama -->
                             <div class="form-group">
-
                                 <label for="contactName">
                                     Nama Lengkap
                                 </label>
-
                                 <input
                                     type="text"
                                     id="contactName"
                                     name="name"
+                                    value="{{ old('name', auth()->user()->name ?? '') }}"
                                     placeholder="Masukkan nama lengkap"
                                     required>
-
                             </div>
-
 
                             <!-- Email -->
                             <div class="form-group">
-
                                 <label for="contactEmail">
                                     Email
                                 </label>
-
                                 <input
                                     type="email"
                                     id="contactEmail"
                                     name="email"
+                                    value="{{ old('email', auth()->user()->email ?? '') }}"
                                     placeholder="contoh@email.com"
                                     required>
-
                             </div>
-
 
                             <!-- Kategori -->
                             <div class="form-group">
-
                                 <label for="contactCategory">
                                     Kategori Pesan
                                 </label>
-
                                 <select
                                     id="contactCategory"
                                     name="category"
                                     required>
-
-                                    <option value="">
-                                        Pilih kategori pesan
-                                    </option>
-
-                                    <option value="Pertanyaan">
-                                        Pertanyaan
-                                    </option>
-
-                                    <option value="Kendala Akun">
-                                        Kendala Akun
-                                    </option>
-
-                                    <option value="Informasi Lelang">
-                                        Informasi Lelang
-                                    </option>
-
-                                    <option value="Pembayaran">
-                                        Pembayaran dan Jaminan
-                                    </option>
-
-                                    <option value="Pengaduan">
-                                        Pengaduan
-                                    </option>
-
-                                    <option value="Lainnya">
-                                        Lainnya
-                                    </option>
-
+                                    <option value="">Pilih kategori pesan</option>
+                                    <option value="Pertanyaan" @selected(old('category') === 'Pertanyaan')>Pertanyaan</option>
+                                    <option value="Kendala Akun" @selected(old('category') === 'Kendala Akun')>Kendala Akun</option>
+                                    <option value="Informasi Lelang" @selected(old('category') === 'Informasi Lelang')>Informasi Lelang</option>
+                                    <option value="Pembayaran" @selected(old('category') === 'Pembayaran')>Pembayaran dan Jaminan</option>
+                                    <option value="Pengaduan" @selected(old('category') === 'Pengaduan')>Pengaduan</option>
+                                    <option value="Lainnya" @selected(old('category') === 'Lainnya')>Lainnya</option>
                                 </select>
-
                             </div>
-
 
                             <!-- Subjek -->
                             <div class="form-group">
-
                                 <label for="contactSubject">
                                     Subjek Pesan
                                 </label>
-
                                 <input
                                     type="text"
                                     id="contactSubject"
                                     name="subject"
+                                    value="{{ old('subject') }}"
                                     placeholder="Masukkan subjek pesan"
                                     required>
-
                             </div>
-
 
                             <!-- Isi Pesan -->
                             <div class="form-group">
-
                                 <label for="contactMessage">
                                     Isi Pesan
                                 </label>
-
                                 <textarea
                                     id="contactMessage"
                                     name="message"
                                     placeholder="Tuliskan pesan atau pertanyaan Anda di sini..."
-                                    required></textarea>
-
+                                    required>{{ old('message') }}</textarea>
                             </div>
-
 
                             <!-- Tombol Kirim -->
                             <button
                                 type="submit"
                                 class="btn contact-submit inline-flex items-center gap-x-2 bg-green-600 text-white border-green-600 hover:bg-green-700 hover:border-green-700 focus:outline-none focus:ring-4 focus:ring-green-300">
-
                                 <span>Kirim Pesan</span>
-
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     width="18" height="18"
                                     viewBox="0 0 24 24"
@@ -335,32 +297,17 @@
                                     stroke-width="2"
                                     stroke-linecap="round"
                                     stroke-linejoin="round">
-
                                     <path d="M22 2L11 13"></path>
                                     <path d="M22 2L15 22L11 13L2 9L22 2"></path>
-
                                 </svg>
-
                             </button>
-
-                            <div id="contactMessageStatus"
-                                class="mt-4 text-sm"
-                                role="status"
-                                aria-live="polite">
-                            </div>
-
                         </form>
-
                     </div>
-
                 </div>
-
 
                 <!-- INFORMASI ADMIN -->
                 <div>
-
                     <div class="contact-card">
-
                         <h2 class="contact-title">
                             Informasi Kontak
                         </h2>
@@ -369,49 +316,36 @@
                             Informasi untuk menghubungi pengelola platform.
                         </p>
 
-
                         <!-- Email -->
                         <div class="contact-info-item">
-
                             <div class="contact-icon">
-
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor"
                                     stroke-width="2">
-
                                     <path stroke-linecap="round"
                                         stroke-linejoin="round"
                                         d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-
                                 </svg>
-
                             </div>
 
                             <div>
                                 <h3>Email Admin</h3>
                                 <p>admin@eauction.com</p>
                             </div>
-
                         </div>
-
 
                         <!-- Layanan -->
                         <div class="contact-info-item">
-
                             <div class="contact-icon">
-
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor"
                                     stroke-width="2">
-
                                     <path stroke-linecap="round"
                                         stroke-linejoin="round"
                                         d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-
                                 </svg>
-
                             </div>
 
                             <div>
@@ -419,26 +353,19 @@
                                 <p>Senin - Jumat</p>
                                 <p>08.00 - 16.00 WIB</p>
                             </div>
-
                         </div>
-
 
                         <!-- Bantuan -->
                         <div class="contact-info-item">
-
                             <div class="contact-icon">
-
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor"
                                     stroke-width="2">
-
                                     <path stroke-linecap="round"
                                         stroke-linejoin="round"
                                         d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4v-4z" />
-
                                 </svg>
-
                             </div>
 
                             <div>
@@ -448,57 +375,23 @@
                                     yang Anda alami melalui formulir pesan.
                                 </p>
                             </div>
-
                         </div>
 
-
                         <div class="contact-note">
-
                             <strong class="text-gray-800">
                                 Informasi:
                             </strong>
-
                             <p class="mt-1">
                                 Pastikan alamat email yang dimasukkan
                                 benar agar admin dapat menghubungi
                                 Anda kembali.
                             </p>
-
                         </div>
-
                     </div>
-
                 </div>
 
             </div>
-
         </div>
-
     </section>
 
 @endsection
-
-
-@push('scripts')
-<script>
-    document.getElementById("contactForm").addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const name = document.getElementById("contactName").value.trim();
-        const email = document.getElementById("contactEmail").value.trim();
-        const category = document.getElementById("contactCategory").value;
-        const subject = document.getElementById("contactSubject").value.trim();
-        const message = document.getElementById("contactMessage").value.trim();
-        const status = document.getElementById("contactMessageStatus");
-
-        if (!name || !email || !category || !subject || !message) {
-            status.className = "mt-4 text-sm text-red-600";
-            status.textContent = "Mohon lengkapi semua kolom terlebih dahulu.";
-            return;
-        }
-
-        status.className = "mt-4 text-sm text-green-600";
-        status.textContent = "Formulir berhasil divalidasi. Fitur pengiriman pesan belum terhubung ke server.";
-    });
-</script>
-@endpush
