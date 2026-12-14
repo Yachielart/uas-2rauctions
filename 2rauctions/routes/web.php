@@ -12,6 +12,8 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyAuctionController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\ProfileController;
 
 Route::redirect('/', '/auctions')->name('home');
 
@@ -57,6 +59,11 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
     Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('/auctions/{auction}/chat/{user}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/auctions/{auction}/chat/{user}', [MessageController::class, 'store'])->name('messages.store');
+
+    // Profil & password
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
 });
 
 /* ---------- Admin ---------- */
