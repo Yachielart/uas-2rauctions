@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Auction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AuctionVerificationController extends Controller
 {
@@ -27,11 +28,17 @@ class AuctionVerificationController extends Controller
     }
 
     public function approve(Auction $auction)
-    {
+{
+    return DB::transaction(function () use ($auction) {
+
+        $auction = Auction::lockForUpdate()->findOrFail($auction->id);
+
         abort_unless($auction->status === 'pending', 403, 'Lelang ini sudah diverifikasi.');
 
-        if ($auction->end_time->isPast()) {
-            return back()->withErrors(['status' => 'Waktu berakhir lelang sudah lewat, tidak bisa disetujui.']);
+        if ($auction->end_time->lte(now())) {
+            return back()->withErrors([
+                'status' => 'Waktu berakhir lelang sudah lewat, tidak bisa disetujui.'
+            ]);
         }
 
         $auction->forceFill([
@@ -40,16 +47,21 @@ class AuctionVerificationController extends Controller
             'admin_note'  => null,
         ])->save();
 
-        return redirect()->route('admin.verifications.index')->with('success', 'Lelang disetujui.');
-    }
-
+        return redirect()->route('admin.verifications.index')
+            ->with('success', 'Lelang disetujui.');
+    });
+}
     public function reject(Request $request, Auction $auction)
-    {
-        abort_unless($auction->status === 'pending', 403, 'Lelang ini sudah diverifikasi.');
+{
+    $data = $request->validate([
+        'admin_note' => ['required', 'string', 'max:1000'],
+    ]);
 
-        $data = $request->validate([
-            'admin_note' => ['required', 'string', 'max:1000'],
-        ]);
+    return DB::transaction(function () use ($auction, $data) {
+
+        $auction = Auction::lockForUpdate()->findOrFail($auction->id);
+
+        abort_unless($auction->status === 'pending', 403, 'Lelang ini sudah diverifikasi.');
 
         $auction->forceFill([
             'status'      => 'rejected',
@@ -57,6 +69,8 @@ class AuctionVerificationController extends Controller
             'admin_note'  => $data['admin_note'],
         ])->save();
 
-        return redirect()->route('admin.verifications.index')->with('success', 'Lelang ditolak.');
-    }
+        return redirect()->route('admin.verifications.index')
+            ->with('success', 'Lelang ditolak.');
+    });
+}
 }

@@ -18,9 +18,9 @@ Route::redirect('/', '/auctions')->name('home');
 /* ---------- Autentikasi ---------- */
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store']);
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1');;
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store']);
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
@@ -30,7 +30,7 @@ Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.ind
 Route::get('/auctions/{auction}', [AuctionController::class, 'show'])->whereNumber('auction')->name('auctions.show');
 
 /* ---------- User login & tidak diblokir ---------- */
-Route::middleware(['auth', 'not.blocked'])->group(function () {
+Route::middleware(['auth', 'not.blocked', 'role:user'])->group(function () {
 
     // Auction Management (penjual)
     Route::prefix('my-auctions')->name('my-auctions.')->group(function () {

@@ -6,6 +6,7 @@ use App\Models\Auction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class MyAuctionController extends Controller
 {
@@ -28,63 +29,130 @@ class MyAuctionController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $data = $this->validated($request, imageRequired: true);
+{
+    $data = $this->validated($request, imageRequired: true);
 
-        $data['image'] = $request->file('image')->store('auctions', 'public');
+    // Simpan gambar
+    $data['image'] = $request->file('image')
+        ->store('auctions', 'public');
 
-        $auction = new Auction($data);     // hanya kolom di #[Fillable]
-        $auction->user_id = Auth::id();    // kolom sistem diisi manual
-        $auction->status  = 'pending';     // menunggu verifikasi admin
+    abort_unless($data['image'], 500, 'Gagal menyimpan gambar.');
+
+    try {
+        // Simpan data lelang
+        $auction = new Auction($data);
+        $auction->user_id = Auth::id();
+        $auction->status = 'pending';
         $auction->save();
 
-        return redirect()->route('my-auctions.index')
-            ->with('success', 'Lelang dikirim dan menunggu verifikasi admin.');
+    } catch (\Throwable $e) {
+
+        // Hapus gambar jika penyimpanan database gagal
+        Storage::disk('public')->delete($data['image']);
+
+        throw $e;
     }
 
-    public function edit(Auction $auction)
-    {
-        $this->authorizeEditable($auction);
-
-        return view('my-auctions.edit', compact('auction'));
-    }
+    return redirect()->route('my-auctions.index')
+        ->with('success', 'Lelang dikirim dan menunggu verifikasi admin.');
+}
 
     public function update(Request $request, Auction $auction)
-    {
-        $this->authorizeEditable($auction);
+{
+    $this->authorizeEditable($auction);
 
-        $data = $this->validated($request, imageRequired: false);
+    $data = $this->validated($request, imageRequired: false);
 
+    $newImage = null;
+
+    // Pertahankan gambar lama jika tidak ada upload baru
+    unset($data['image']);
+
+    try {
+        // Simpan gambar baru terlebih dahulu
         if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($auction->image);
-            $data['image'] = $request->file('image')->store('auctions', 'public');
+            $newImage = $request->file('image')
+                ->store('auctions', 'public');
+
+            abort_unless($newImage, 500, 'Gagal menyimpan gambar.');
+
+            $data['image'] = $newImage;
         }
 
-        $auction->fill($data);
+        $oldImage = DB::transaction(function () use ($auction, $data) {
 
-        // diedit ulang -> kembali ke antrian verifikasi (kolom sistem)
-        $auction->forceFill([
-            'status'      => 'pending',
-            'admin_note'  => null,
-            'verified_at' => null,
-        ])->save();
+            // Kunci dan ambil data lelang terbaru
+            $auction = Auction::lockForUpdate()
+                ->findOrFail($auction->id);
 
-        return redirect()->route('my-auctions.index')->with('success', 'Lelang diperbarui dan dikirim ulang untuk verifikasi.');
+            $this->authorizeEditable($auction);
+
+            $oldImage = $auction->image;
+
+            $auction->fill($data);
+
+            // Kembali ke antrian verifikasi
+            $auction->forceFill([
+                'status'      => 'pending',
+                'admin_note'  => null,
+                'verified_at' => null,
+            ])->save();
+
+            return $oldImage;
+        });
+
+    } catch (\Throwable $e) {
+
+        // Hapus gambar baru jika update gagal
+        if ($newImage) {
+            Storage::disk('public')->delete($newImage);
+        }
+
+        throw $e;
     }
+
+    // Hapus gambar lama setelah update database berhasil
+    if ($newImage && $oldImage && $oldImage !== $newImage) {
+        Storage::disk('public')->delete($oldImage);
+    }
+
+    return redirect()->route('my-auctions.index')
+        ->with('success', 'Lelang diperbarui dan dikirim ulang untuk verifikasi.');
+}
 
     public function cancel(Auction $auction)
-    {
-        abort_unless((int) $auction->user_id === (int) Auth::id(), 403);
-        abort_unless(in_array($auction->status, ['pending', 'approved']), 403, 'Lelang ini tidak dapat dibatalkan.');
+{
+    return DB::transaction(function () use ($auction) {
+
+        // Kunci dan ambil data lelang terbaru
+        $auction = Auction::lockForUpdate()
+            ->findOrFail($auction->id);
+
+        abort_unless(
+            (int) $auction->user_id === (int) Auth::id(),
+            403
+        );
+
+        abort_unless(
+            in_array($auction->status, ['pending', 'approved']),
+            403,
+            'Lelang ini tidak dapat dibatalkan.'
+        );
 
         if ($auction->bids()->exists()) {
-            return back()->withErrors(['cancel' => 'Lelang sudah memiliki penawaran, tidak dapat dibatalkan.']);
+            return back()->withErrors([
+                'cancel' => 'Lelang sudah memiliki penawaran, tidak dapat dibatalkan.'
+            ]);
         }
 
-        $auction->forceFill(['status' => 'cancelled'])->save();
+        $auction->forceFill([
+            'status' => 'cancelled'
+        ])->save();
 
-        return redirect()->route('my-auctions.index')->with('success', 'Lelang dibatalkan.');
-    }
+        return redirect()->route('my-auctions.index')
+            ->with('success', 'Lelang dibatalkan.');
+    });
+}
 
     /* ---------- private ---------- */
 
