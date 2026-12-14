@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 // Atribut yang dapat diisi oleh seller
 #[Fillable([
@@ -22,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Auction extends Model
 {
     use HasFactory;
+
+    // Kenaikan minimum setiap penawaran (rupiah)
+    public const BID_INCREMENT = 10000;
 
     // Konversi tipe data atribut
     protected function casts(): array
@@ -57,5 +61,76 @@ class Auction extends Model
     public function winningBid(): BelongsTo
     {
         return $this->belongsTo(Bid::class, 'winning_bid_id');
+    }
+
+    /* ---------- Aturan harga & status ---------- */
+
+    // Penawaran tertinggi saat ini
+    public function highestBid(): ?Bid
+    {
+        return $this->bids()->orderByDesc('amount')->orderBy('id')->first();
+    }
+
+    // Harga saat ini
+    public function currentPrice(): int
+    {
+        $top = $this->highestBid();
+
+        return (int) ($top?->amount ?? $this->starting_price);
+    }
+
+    // Penawaran minimum berikutnya
+    public function minimumNextBid(): int
+    {
+        $top = $this->highestBid();
+
+        return $top
+            ? (int) $top->amount + self::BID_INCREMENT
+            : (int) $this->starting_price;
+    }
+
+    // Memeriksa apakah lelang sedang berlangsung
+    public function isOpen(): bool
+    {
+        $now = now();
+
+        return $this->status === 'approved'
+            && $now->gte($this->start_time)
+            && $now->lt($this->end_time);
+    }
+
+    /* ---------- Settlement (penentuan pemenang) ---------- */
+
+    // Menutup seluruh lelang yang waktunya sudah habis
+    public static function settleExpired(): void
+    {
+        static::where('status', 'approved')
+            ->where('end_time', '<=', now())
+            ->get()
+            ->each->settle();
+    }
+
+    // Menentukan pemenang lelang
+    public function settle(): void
+    {
+        DB::transaction(function () {
+            $auction = static::lockForUpdate()->find($this->id);
+
+            if (! $auction || $auction->status !== 'approved' || $auction->end_time->isFuture()) {
+                return;
+            }
+
+            $top = $auction->highestBid();
+
+            if ($top) {
+                $auction->forceFill([
+                    'status'         => 'sold',
+                    'winning_bid_id' => $top->id,
+                    'payment_status' => 'unpaid',
+                ])->save();
+            } else {
+                $auction->forceFill(['status' => 'unsold'])->save();
+            }
+        });
     }
 }
