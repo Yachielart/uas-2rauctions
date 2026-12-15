@@ -13,6 +13,8 @@ use App\Http\Controllers\MyAuctionController;
 use App\Http\Controllers\PaymentController;
 use App\Models\Auction;
 use App\Models\Message;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /* ---------- Public ---------- */
@@ -24,7 +26,7 @@ Route::view('/about', 'frontend.about')->name('about');
 Route::view('/how-it-works', 'frontend.caraikut')->name('panduan');
 Route::view('/contact', 'frontend.contact')->name('contact');
 
-Route::post('/contact', function (\Illuminate\Http\Request $request) {
+Route::post('/contact', function (Request $request) {
     $data = $request->validate([
         'name'     => ['required', 'string', 'max:100'],
         'email'    => ['required', 'email', 'max:150'],
@@ -33,16 +35,16 @@ Route::post('/contact', function (\Illuminate\Http\Request $request) {
         'message'  => ['required', 'string', 'max:1000'],
     ]);
 
-    $admin   = \App\Models\User::where('role', 'admin')->first();
-    $auction = \App\Models\Auction::first();
+    $admin   = User::where('role', 'admin')->first();
+    $auction = Auction::first();
+    $sender  = auth()->user() ?? User::where('role', '!=', 'admin')->first();
 
-    // Simpan ke tabel messages jika user sedang login dan ada data admin & auction
-    if (auth()->check() && $admin && $auction && (int) auth()->id() !== (int) $admin->id) {
-        \App\Models\Message::forceCreate([
+    if ($admin && $auction && $sender && (int) $sender->id !== (int) $admin->id) {
+        Message::forceCreate([
             'auction_id'  => $auction->id,
-            'sender_id'   => auth()->id(),
+            'sender_id'   => $sender->id,
             'receiver_id' => $admin->id,
-            'message'     => "[{$data['category']} - {$data['subject']}] {$data['message']}",
+            'message'     => "[{$data['category']} - {$data['subject']}] ({$data['name']} <{$data['email']}>) {$data['message']}",
         ]);
     }
 
@@ -68,6 +70,20 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
         Route::get('/{auction}/edit', [MyAuctionController::class, 'edit'])->name('edit');
         Route::put('/{auction}', [MyAuctionController::class, 'update'])->name('update');
         Route::patch('/{auction}/cancel', [MyAuctionController::class, 'cancel'])->name('cancel');
+        Route::delete('/{auction}', function (Auction $auction) {
+            abort_unless((int) $auction->user_id === (int) auth()->id(), 403);
+
+            if (method_exists(MyAuctionController::class, 'destroy')) {
+                return app(MyAuctionController::class)->destroy($auction);
+            }
+
+            if (in_array($auction->status, ['pending', 'rejected'])) {
+                $auction->delete();
+                return redirect()->route('my-auctions.index')->with('success', 'Auction item deleted.');
+            }
+
+            return back()->withErrors(['auction' => 'Only pending or rejected items can be deleted.']);
+        })->name('destroy');
     });
 
     Route::post('/auctions/{auction}/bids', [BidController::class, 'store'])->name('bids.store');
@@ -78,7 +94,10 @@ Route::middleware(['auth', 'not.blocked'])->group(function () {
     Route::get('/auctions/{auction}/payment', [PaymentController::class, 'show'])->name('payments.show');
     Route::post('/auctions/{auction}/payment', [PaymentController::class, 'pay'])->name('payments.pay');
 
-    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/messages', function () {
+        return redirect()->route('contact');
+    })->name('messages.index');
+
     Route::get('/auctions/{auction}/chat/{user}', [MessageController::class, 'show'])->name('messages.show');
     Route::post('/auctions/{auction}/chat/{user}', [MessageController::class, 'store'])->name('messages.store');
 });

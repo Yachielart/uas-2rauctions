@@ -80,7 +80,8 @@
                         </div>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="block text-center w-full py-2.5 px-4 rounded-lg bg-green-600 text-white hover:bg-green-700 font-semibold text-sm">
+                    <a href="{{ route('login') }}" data-bs-toggle="modal" data-bs-target="#userModal"
+                        class="block text-center w-full py-2.5 px-4 rounded-lg bg-green-600 text-white hover:bg-green-700 font-semibold text-sm">
                         Sign In to Place a Bid
                     </a>
                 @endauth

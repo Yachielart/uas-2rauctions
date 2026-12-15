@@ -46,8 +46,8 @@
                                 Rp {{ number_format($auction->starting_price, 0, ',', '.') }}
                             </td>
                             <td class="px-4 py-3 text-xs text-gray-600">
-                                <div>Start: {{ $auction->start_time->format('d M Y, H:i') }}</div>
-                                <div>End: {{ $auction->end_time->format('d M Y, H:i') }}</div>
+                                <div>Start: {{ $auction->start_time?->format('d M Y, H:i') ?? '-' }}</div>
+                                <div>End: {{ $auction->end_time?->format('d M Y, H:i') ?? '-' }}</div>
                             </td>
                             <td class="px-4 py-3">
                                 @if ($auction->status === 'pending')
