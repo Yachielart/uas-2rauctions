@@ -13,6 +13,20 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ $errors->first() }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
+
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="card border-warning shadow-sm">
@@ -68,14 +82,23 @@
                     @forelse ($latestPending as $item)
                         <tr>
                             <td class="fw-semibold">{{ $item->name }} <span class="badge bg-light text-dark border">{{ $item->category }}</span></td>
-                            <td>{{ '@' . $item->seller->username }}</td>
+                            <td>{{ '@' . ($item->seller->username ?? '-') }}</td>
                             <td>Rp {{ number_format($item->starting_price, 0, ',', '.') }}</td>
                             <td>{{ $item->end_time->format('d M Y, H:i') }}</td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <form action="{{ route('admin.verifications.approve', $item->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     <button type="submit" class="btn btn-sm btn-success">Approve</button>
                                 </form>
+                                <form action="{{ route('admin.verifications.reject', $item->id) }}" method="POST" class="d-inline ms-1"
+                                    onsubmit="var note = prompt('Alasan penolakan:'); if(!note) return false; this.querySelector('[name=admin_note]').value = note;">
+                                    @csrf
+                                    <input type="hidden" name="admin_note" value="">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                </form>
+                                <a href="{{ route('admin.verifications.show', $item->id) }}" class="btn btn-sm btn-outline-primary ms-1">
+                                    Detail
+                                </a>
                             </td>
                         </tr>
                     @empty

@@ -1,31 +1,18 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Data Barang - E-Auction Admin')
+@section('title', 'Manajemen Barang Lelang - Admin')
 
 @section('content')
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('admin.barang.index') }}"
-                class="btn btn-sm {{ empty($status) ? 'btn-dark' : 'btn-outline-secondary' }}">
-                Semua ({{ $counts['all'] ?? $auctions->total() }})
-            </a>
-            <a href="{{ route('admin.barang.index', ['status' => 'pending']) }}"
-                class="btn btn-sm {{ ($status ?? '') === 'pending' ? 'btn-warning' : 'btn-outline-warning' }}">
-                Pending ({{ $counts['pending'] ?? 0 }})
-            </a>
-            <a href="{{ route('admin.barang.index', ['status' => 'approved']) }}"
-                class="btn btn-sm {{ ($status ?? '') === 'approved' ? 'btn-primary' : 'btn-outline-primary' }}">
-                Approved ({{ $counts['approved'] ?? 0 }})
-            </a>
-            <a href="{{ route('admin.barang.index', ['status' => 'sold']) }}"
-                class="btn btn-sm {{ ($status ?? '') === 'sold' ? 'btn-success' : 'btn-outline-success' }}">
-                Sold ({{ $counts['sold'] ?? 0 }})
-            </a>
-            <a href="{{ route('admin.barang.index', ['status' => 'rejected']) }}"
-                class="btn btn-sm {{ ($status ?? '') === 'rejected' ? 'btn-danger' : 'btn-outline-danger' }}">
-                Rejected ({{ $counts['rejected'] ?? 0 }})
-            </a>
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Manajemen Barang Lelang</h2>
+            <p class="text-muted mb-0">Kelola verifikasi, status lelang, dan daftar barang yang diajukan penjual.</p>
         </div>
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
     </div>
 
     @if (session('success'))
@@ -42,157 +29,124 @@
         </div>
     @endif
 
-    <div class="table-card-custom">
-        <div class="table-header-control">
-            <div class="table-search-box">
-                <i class="bi bi-search table-search-icon"></i>
-                <input type="text" id="barangSearchInput" class="table-search-input"
-                    placeholder="Search item, seller, or category...">
-            </div>
-        </div>
+    <!-- Filter Status Pills -->
+    @php
+        $currentRoute = request()->routeIs('admin.barang.*') ? 'admin.barang.index' : 'admin.verifications.index';
+    @endphp
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{{ route($currentRoute) }}"
+            class="btn btn-sm {{ empty($status) ? 'btn-dark' : 'btn-outline-secondary' }}">
+            Semua <span class="badge bg-light text-dark ms-1">{{ $counts['all'] ?? $auctions->total() }}</span>
+        </a>
+        <a href="{{ route($currentRoute, ['status' => 'pending']) }}"
+            class="btn btn-sm {{ $status === 'pending' ? 'btn-warning text-dark fw-semibold' : 'btn-outline-secondary' }}">
+            Pending <span class="badge bg-warning text-dark ms-1">{{ $counts['pending'] ?? 0 }}</span>
+        </a>
+        <a href="{{ route($currentRoute, ['status' => 'approved']) }}"
+            class="btn btn-sm {{ $status === 'approved' ? 'btn-success' : 'btn-outline-secondary' }}">
+            Approved <span class="badge bg-success ms-1">{{ $counts['approved'] ?? 0 }}</span>
+        </a>
+        <a href="{{ route($currentRoute, ['status' => 'sold']) }}"
+            class="btn btn-sm {{ $status === 'sold' ? 'btn-primary' : 'btn-outline-secondary' }}">
+            Sold <span class="badge bg-primary ms-1">{{ $counts['sold'] ?? 0 }}</span>
+        </a>
+        <a href="{{ route($currentRoute, ['status' => 'rejected']) }}"
+            class="btn btn-sm {{ $status === 'rejected' ? 'btn-danger' : 'btn-outline-secondary' }}">
+            Rejected <span class="badge bg-danger ms-1">{{ $counts['rejected'] ?? 0 }}</span>
+        </a>
+    </div>
 
+    <!-- Tabel Data Barang -->
+    <div class="card shadow-sm border-0">
         <div class="table-responsive">
-            <table class="table-custom" id="barangTable">
-                <thead>
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
-                        <th>ID</th>
+                        <th>Item &amp; Photo</th>
                         <th>Seller</th>
-                        <th>Item Info</th>
-                        <th>Category</th>
                         <th>Starting Price</th>
-                        <th>End Time</th>
+                        <th>Schedule</th>
                         <th>Status</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-end">Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($auctions as $auction)
+                    @forelse ($auctions as $item)
                         @php
-                            $imgUrl = \Illuminate\Support\Str::startsWith($auction->image, 'frontend/')
-                                ? asset($auction->image)
-                                : asset('storage/' . $auction->image);
-                            $sellerName = $auction->seller->name ?? ($auction->seller->username ?? '-');
-                            $sellerHandle = '@' . ($auction->seller->username ?? '-');
+                            $imgUrl = \Illuminate\Support\Str::startsWith($item->image, 'frontend/')
+                                ? asset($item->image)
+                                : asset('storage/' . $item->image);
+
+                            $badgeClass = match ($item->status) {
+                                'pending'   => 'bg-warning text-dark',
+                                'approved'  => 'bg-success',
+                                'sold'      => 'bg-primary',
+                                'rejected'  => 'bg-danger',
+                                'cancelled' => 'bg-secondary',
+                                default     => 'bg-secondary',
+                            };
                         @endphp
                         <tr>
-                            <td class="table-order-id">#{{ $auction->id }}</td>
                             <td>
-                                <div class="table-user-cell">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="{{ $imgUrl }}" alt="{{ $item->name }}" class="rounded border"
+                                        style="width: 56px; height: 56px; object-fit: cover;">
                                     <div>
-                                        <div class="table-user-name">{{ $sellerName }}</div>
-                                        <div class="table-user-sub">{{ $sellerHandle }}</div>
+                                        <div class="fw-bold">{{ $item->name }}</div>
+                                        <small class="text-muted">{{ $item->category }}</small>
                                     </div>
                                 </div>
                             </td>
+                            <td>{{ '@' . ($item->seller->username ?? '-') }}</td>
+                            <td class="fw-semibold">Rp {{ number_format($item->starting_price, 0, ',', '.') }}</td>
                             <td>
-                                <div class="table-user-cell">
-                                    <img src="{{ $imgUrl }}" alt="{{ $auction->name }}" class="table-user-avatar"
-                                        onerror="this.src='{{ asset('admin/assets/images/avatar.png') }}'">
-                                    <div>
-                                        <div class="table-product-name">{{ $auction->name }}</div>
-                                        @if ($auction->status === 'sold' && $auction->winningBid?->user)
-                                            <div class="table-user-sub">Winner: {{ '@' . $auction->winningBid->user->username }}</div>
-                                        @endif
-                                    </div>
-                                </div>
+                                <small class="d-block">Start: {{ $item->start_time->format('d M Y H:i') }}</small>
+                                <small class="d-block text-danger">End: {{ $item->end_time->format('d M Y H:i') }}</small>
                             </td>
-                            <td>{{ $auction->category }}</td>
-                            <td class="table-amount">Rp {{ number_format($auction->starting_price, 0, ',', '.') }}</td>
-                            <td>{{ $auction->end_time?->format('d M Y, H:i') ?? '-' }}</td>
                             <td>
-                                @if ($auction->status === 'sold')
-                                    <span class="badge-table success">
-                                        Sold · {{ strtoupper($auction->payment_status ?? 'unpaid') }}
-                                    </span>
-                                @elseif ($auction->status === 'approved')
-                                    <span class="badge-table success">Approved</span>
-                                @elseif ($auction->status === 'pending')
-                                    <span class="badge-table warning">Pending</span>
-                                @elseif ($auction->status === 'rejected')
-                                    <span class="badge-table danger">Rejected</span>
-                                @else
-                                    <span class="badge-table">{{ ucfirst($auction->status) }}</span>
+                                <span class="badge {{ $badgeClass }} text-uppercase">{{ $item->status }}</span>
+                                @if ($item->status === 'sold' && $item->winningBid?->user)
+                                    <small class="d-block text-muted mt-1">
+                                        Winner: {{ '@' . $item->winningBid->user->username }}
+                                    </small>
+                                @elseif ($item->status === 'rejected' && $item->admin_note)
+                                    <small class="d-block text-danger mt-1" title="{{ $item->admin_note }}">
+                                        Note: {{ \Illuminate\Support\Str::limit($item->admin_note, 30) }}
+                                    </small>
                                 @endif
                             </td>
-                            <td>
-                                <div class="d-flex justify-content-center align-items-center gap-1">
-                                    @if ($auction->status === 'pending')
-                                        <form action="{{ route('admin.verifications.approve', $auction->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit" class="btn btn-success btn-sm py-1 px-2">Approve</button>
-                                        </form>
-                                        <button type="button" class="btn btn-danger btn-sm py-1 px-2"
-                                            data-bs-toggle="modal" data-bs-target="#rejectModal-{{ $auction->id }}">
-                                            Reject
-                                        </button>
-                                    @endif
-                                    <a href="{{ route('auctions.show', $auction->id) }}" class="table-btn-action" title="View auction">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                </div>
+                            <td class="text-end text-nowrap">
+                                @if ($item->status === 'pending')
+                                    <form action="{{ route('admin.verifications.approve', $item->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                    <form action="{{ route('admin.verifications.reject', $item->id) }}" method="POST" class="d-inline ms-1"
+                                        onsubmit="var note = prompt('Alasan penolakan:'); if(!note) return false; this.querySelector('[name=admin_note]').value = note;">
+                                        @csrf
+                                        <input type="hidden" name="admin_note" value="">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                @endif
+
+                                <a href="{{ route('admin.verifications.show', $item->id) }}"
+                                    class="btn btn-sm btn-outline-primary ms-1">
+                                    Detail
+                                </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">
-                                Belum ada data barang lelang.
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Belum ada data barang lelang pada filter ini.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
-        <div class="table-footer-control">
-            <span class="table-pagination-info">
-                Showing {{ $auctions->firstItem() ?? 0 }} to {{ $auctions->lastItem() ?? 0 }} of {{ $auctions->total() }} entries
-            </span>
-            <div>
-                {{ $auctions->links() }}
-            </div>
-        </div>
     </div>
 
-    @foreach ($auctions as $auction)
-        @if ($auction->status === 'pending')
-            <div class="modal fade" id="rejectModal-{{ $auction->id }}" tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog">
-                    <form action="{{ route('admin.verifications.reject', $auction->id) }}" method="POST" class="modal-content">
-                        @csrf
-                        <div class="modal-header">
-                            <h5 class="modal-title">Tolak Lelang: {{ $auction->name }}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <label for="admin_note_{{ $auction->id }}" class="form-label">Alasan Penolakan</label>
-                            <textarea name="admin_note" id="admin_note_{{ $auction->id }}" rows="3" class="form-control" required
-                                placeholder="Masukkan alasan penolakan lelang..."></textarea>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-danger">Tolak Lelang</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
-    @endforeach
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const input = document.getElementById('barangSearchInput');
-            const rows = document.querySelectorAll('#barangTable tbody tr');
-
-            if (!input || !rows.length) return;
-
-            input.addEventListener('input', function () {
-                const q = this.value.toLowerCase().trim();
-                rows.forEach(function (row) {
-                    if (row.querySelector('td[colspan]')) return;
-                    const text = row.textContent.toLowerCase();
-                    row.style.display = text.includes(q) ? '' : 'none';
-                });
-            });
-        });
-    </script>
+    <div class="mt-3">{{ $auctions->links() }}</div>
+</div>
 @endsection

@@ -56,6 +56,9 @@
                                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Approved</span>
                                 @elseif ($auction->status === 'rejected')
                                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Rejected</span>
+                                    @if (!empty($auction->admin_note))
+                                        <div class="text-xs text-red-600 mt-1">Note: {{ $auction->admin_note }}</div>
+                                    @endif
                                 @elseif ($auction->status === 'sold')
                                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Sold</span>
                                 @else
@@ -67,7 +70,7 @@
                                     class="text-xs font-semibold text-green-600 hover:underline">
                                     View
                                 </a>
-                                @if (in_array($auction->status, ['pending', 'rejected']))
+                                @if ($auction->status === 'pending')
                                     <a href="{{ route('my-auctions.edit', $auction->id) }}"
                                         class="text-xs font-semibold text-blue-600 hover:underline">
                                         Edit
@@ -80,6 +83,8 @@
                                             Delete
                                         </button>
                                     </form>
+                                @elseif ($auction->status === 'rejected')
+                                    <span class="text-xs text-gray-400 italic">Locked</span>
                                 @endif
                             </td>
                         </tr>
