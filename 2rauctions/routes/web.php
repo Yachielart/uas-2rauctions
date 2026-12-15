@@ -10,7 +10,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BidController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyAuctionController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
 use App\Models\Auction;
 use App\Models\Message;
 use App\Models\User;
@@ -63,6 +65,10 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 
 /* ---------- Authenticated Users ---------- */
 Route::middleware(['auth', 'not.blocked'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/password', [PasswordController::class, 'update'])->name('password.update');
+
     Route::prefix('my-auctions')->name('my-auctions.')->group(function () {
         Route::get('/', [MyAuctionController::class, 'index'])->name('index');
         Route::get('/create', [MyAuctionController::class, 'create'])->name('create');

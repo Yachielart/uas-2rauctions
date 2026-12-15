@@ -72,6 +72,10 @@
                                                 href="{{ route('contact') }}">Messages</a>
                                         </li>
                                     @endif
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}"
+                                            href="{{ route('profile.edit') }}">Profil Saya</a>
+                                    </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <form action="{{ route('logout') }}" method="POST">

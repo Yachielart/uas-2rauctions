@@ -8,15 +8,34 @@ use Illuminate\Http\Request;
 
 class AuctionVerificationController extends Controller
 {
-    /** Daftar lelang yang menunggu verifikasi */
-    public function index()
+    /** Daftar semua barang lelang (dengan filter status opsional) */
+    public function index(Request $request)
     {
-        $auctions = Auction::with('seller:id,username')
-            ->where('status', 'pending')
-            ->oldest()
-            ->paginate(15);
+        $status = $request->query('status');
+        $allowedStatuses = ['pending', 'approved', 'rejected', 'sold', 'cancelled'];
 
-        return view('admin.verifications.index', compact('auctions'));
+        $query = Auction::with(['seller:id,name,username', 'winningBid.user:id,username'])
+            ->latest();
+
+        if (in_array($status, $allowedStatuses, true)) {
+            $query->where('status', $status);
+        }
+
+        $auctions = $query->paginate(15)->withQueryString();
+
+        $counts = [
+            'all'      => Auction::count(),
+            'pending'  => Auction::where('status', 'pending')->count(),
+            'approved' => Auction::where('status', 'approved')->count(),
+            'sold'     => Auction::where('status', 'sold')->count(),
+            'rejected' => Auction::where('status', 'rejected')->count(),
+        ];
+
+        $viewName = $request->routeIs('admin.barang.*')
+            ? 'admin.barang.index'
+            : 'admin.verifications.index';
+
+        return view($viewName, compact('auctions', 'status', 'counts'));
     }
 
     public function show(Auction $auction)
@@ -40,7 +59,7 @@ class AuctionVerificationController extends Controller
             'admin_note'  => null,
         ])->save();
 
-        return redirect()->route('admin.verifications.index')->with('success', 'Lelang disetujui.');
+        return back()->with('success', 'Lelang disetujui.');
     }
 
     public function reject(Request $request, Auction $auction)
@@ -57,6 +76,6 @@ class AuctionVerificationController extends Controller
             'admin_note'  => $data['admin_note'],
         ])->save();
 
-        return redirect()->route('admin.verifications.index')->with('success', 'Lelang ditolak.');
+        return back()->with('success', 'Lelang ditolak.');
     }
 }
