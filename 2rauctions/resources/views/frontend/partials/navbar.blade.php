@@ -6,8 +6,8 @@
                 <!-- Logo -->
                 <div class="lg:w-1/6 md:w-1/2 w-2/5">
                     <a class="navbar-brand" href="{{ route('home') }}">
-                        <img src="{{ asset('frontend/assets/images/logo/freshcart-logo.svg') }}"
-                            alt="2RAuctions Logo" />
+                        <img src="{{ asset('frontend/assets/images/logo/2rauctions.svg') }}"
+                            alt="2ructions Logo" />
                     </a>
                 </div>
 

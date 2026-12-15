@@ -23,21 +23,69 @@
         .fc-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .fc-bestsell-grid { grid-template-columns: 1fr; }
     }
+
+    /* Banner utama: gambar tidak terpotong, teks tidak menimpa foto */
+    .fc-hero {
+        display: flex;
+        align-items: center;
+        aspect-ratio: 1660 / 625;
+        margin-bottom: 2.5rem;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        background-color: #cfe7d9;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-position: right center;
+    }
+    .fc-hero-body { width: 48%; padding: 1.5rem clamp(1.5rem, 4vw, 3.5rem); }
+    .fc-hero-badge {
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.5rem;
+        background-color: #eab308;
+        color: #001e2b;
+        font-size: 0.75rem;
+        font-weight: 600;
+        line-height: 1;
+    }
+    .fc-hero-title { margin-bottom: 1rem; font-size: clamp(1.75rem, 3.4vw, 3.05rem); line-height: 1.15; font-weight: 700; }
+    .fc-hero-text { margin-bottom: 1.5rem; font-size: clamp(0.95rem, 1.5vw, 1.125rem); line-height: 1.6; }
+    .fc-bestsell-empty { grid-column: 1 / -1; }
+    /* Layar sedang dan HP: teks di atas, foto di bawah */
+    @media (max-width: 1024px) {
+        .fc-hero {
+            display: block;
+            aspect-ratio: auto;
+            padding-bottom: 300px;
+            background-size: auto 300px;
+            background-position: 85% bottom;
+        }
+        .fc-hero-body { width: 100%; padding: 2.5rem 2rem 1.5rem; }
+        .fc-hero-title { font-size: 2.25rem; }
+        .fc-hero-text { font-size: 1.0625rem; }
+    }
+    @media (max-width: 767px) {
+        .fc-hero { padding-bottom: 240px; background-size: auto 240px; }
+        .fc-hero-body { padding: 2rem 1.5rem 1.5rem; }
+        .fc-hero-title { font-size: 1.875rem; }
+        .fc-hero-text { font-size: 1rem; }
+    }
 </style>
 
 <!-- 1. HERO BANNER -->
 <section class="mt-8">
     <div class="container">
-        <div class="rounded-lg relative overflow-hidden"
-            style="background: url('{{ asset('frontend/assets/images/slider/slide-1.jpg') }}') no-repeat; background-size: cover; background-position: center;">
-            <div class="lg:py-24 md:py-16 py-10 lg:px-12 px-6 lg:w-1/2">
-                <span class="inline-block px-3 py-1 text-xs font-semibold rounded-full bg-yellow-400 text-gray-900 mb-4">
+        <div class="fc-hero"
+            style="background-image: url('{{ asset('frontend/assets/images/slider/slide-1.jpg') }}');">
+            <div class="fc-hero-body">
+                <span class="fc-hero-badge">
                     Live Online Auctions
                 </span>
-                <h1 class="text-gray-900 text-3xl md:text-5xl font-bold leading-tight mb-4">
+                <h1 class="fc-hero-title text-gray-900">
                     Discover Exclusive Items &amp; Win Your Bid
                 </h1>
-                <p class="text-gray-600 text-base md:text-lg mb-6">
+                <p class="fc-hero-text text-gray-600">
                     Place real-time bids transparently or list your own items for auction with ease.
                 </p>
                 <a href="#daily-best-sells"
@@ -76,11 +124,11 @@
     </div>
 </section>
 
-<!-- 3. DAILY BEST SELLS (4-Column Layout: Promo Card + Auction Cards) -->
+<!-- 3. AVAILABLE AUCTION ITEMS (4-Column Layout: Auction Cards) -->
 <section class="my-10" id="daily-best-sells">
     <div class="container">
         <div class="mb-6 flex flex-wrap justify-between items-center gap-3">
-            <h2 class="text-xl md:text-2xl font-bold text-gray-900">Daily Best Sells</h2>
+            <h2 class="text-xl md:text-2xl font-bold text-gray-900">Available Auction Items</h2>
 
             <div class="flex flex-wrap items-center gap-2">
                 @if (!empty($categories) && count($categories) > 0)
@@ -99,28 +147,6 @@
         </div>
 
         <div class="fc-bestsell-grid">
-            <!-- Left Promo Card -->
-            <div class="rounded-lg p-6 flex flex-col justify-between"
-                style="background: url('{{ asset('frontend/assets/images/banner/banner-deal.jpg') }}') no-repeat; background-size: cover; background-position: center; min-height: 380px;">
-                <div>
-                    <h3 class="text-white text-2xl font-bold mb-2">Top Live Auctions Today.</h3>
-                    <p class="text-gray-200 text-sm mb-5">Get the best deal before close.</p>
-                    @auth
-                        @if (!auth()->user()->isAdmin())
-                            <button type="button" data-bs-toggle="modal" data-bs-target="#createProductModal"
-                                class="btn inline-flex items-center gap-x-2 bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded-lg text-sm font-medium">
-                                List an Item &rarr;
-                            </button>
-                        @endif
-                    @else
-                        <button type="button" data-bs-toggle="modal" data-bs-target="#userModal"
-                            class="btn inline-flex items-center gap-x-2 bg-green-600 text-white hover:bg-green-700 px-4 py-2 rounded-lg text-sm font-medium">
-                            Sign In to Bid &rarr;
-                        </button>
-                    @endauth
-                </div>
-            </div>
-
             <!-- Active Auction Cards -->
             @forelse ($auctions as $auction)
                 @php
@@ -213,7 +239,7 @@
                     </div>
                 </div>
             @empty
-                <div class="border border-gray-300 rounded-lg p-8 text-center text-gray-500 flex items-center justify-center">
+                <div class="fc-bestsell-empty border border-gray-300 rounded-lg p-8 text-center text-gray-500 flex items-center justify-center">
                     No active auctions available right now.
                 </div>
             @endforelse

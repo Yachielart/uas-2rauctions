@@ -1,7 +1,6 @@
-
 @extends('frontend.layouts.app')
 
-@section('title', 'Tata Cara Mengikuti Lelang E-Auction')
+@section('title', 'Tata Cara Mengikuti Lelang - 2RAuctions')
 
 @push('styles')
 <style>
@@ -110,12 +109,6 @@
     color: #7c8798;
     line-height: 1.7;
     margin-bottom: 0;
-}
-
-.auction-card a {
-    color: #0aad0a;
-    font-weight: 700;
-    text-decoration: underline;
 }
 
 /* ================================= */
@@ -249,38 +242,6 @@
 }
 
 /* ================================= */
-/* BANK JOGJA */
-/* ================================= */
-
-.auction-arrow {
-    text-align: center;
-    color: #9ca3af;
-    font-size: 30px;
-    margin: 10px 0;
-}
-
-.bank-card {
-    position: relative;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 30px 15px 15px;
-    margin-top: 30px;
-}
-
-.bank-card .auction-number {
-    top: -16px;
-}
-
-.bank-card .auction-icon {
-    color: #0aad0a;
-}
-
-.bank-card h3 {
-    margin-top: 10px;
-}
-
-/* ================================= */
 /* RESPONSIVE */
 /* ================================= */
 
@@ -333,9 +294,9 @@
     <div class="container">
 
         <div class="auction-title">
-            <h1>Tata Cara Mengikuti Lelang E-Auction</h1>
+            <h1>Tata Cara Mengikuti Lelang</h1>
             <p>
-                Panduan lengkap mengikuti lelang melalui portal Lelang.go.id
+                Panduan lengkap mengikuti lelang di platform 2RAuctions
             </p>
         </div>
 
@@ -360,11 +321,9 @@
                 <h3>Sign In / Sign Up</h3>
 
                 <p>
-                    Peminat melakukan Sign In / Sign Up di
+                    Masuk ke akun yang sudah ada atau
                     <br>
-                    <a href="https://lelang.go.id" target="_blank" rel="noopener noreferrer">
-                        Lelang.go.id
-                    </a>
+                    daftar akun baru di 2RAuctions
                 </p>
 
             </div>
@@ -377,16 +336,16 @@
 
                 <div class="auction-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <path d="M21 2a7 7 0 0 0-11.9 5L2 14v5h5l7-7a7 7 0 0 0 7-10zm-5 6a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+                        <path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 13.41-3.29-3.3 1.41-1.41L11 11.59l4.88-4.88 1.41 1.41L11 14.41z"/>
                     </svg>
                 </div>
 
-                <h3>Kode Aktivasi</h3>
+                <h3>Verifikasi Akun</h3>
 
                 <p>
-                    Peserta mendapatkan kode
+                    Lengkapi profil dan pastikan status
                     <br>
-                    aktivasi
+                    akun aktif sebelum menawar
                 </p>
 
             </div>
@@ -403,12 +362,12 @@
                     </svg>
                 </div>
 
-                <h3>Pilih Obyek</h3>
+                <h3>Pilih Barang Lelang</h3>
 
                 <p>
-                    Peserta memilih obyek agunan
+                    Pilih barang lelang aktif dan cek
                     <br>
-                    lelang
+                    detail harga serta batas waktu
                 </p>
 
             </div>
@@ -427,12 +386,12 @@
                     </svg>
                 </div>
 
-                <h3>Setor Jaminan</h3>
+                <h3>Ajukan Bid</h3>
 
                 <p>
-                    Setor uang jaminan lelang
+                    Masukkan nominal bid minimal sesuai
                     <br>
-                    sebesar 10%-50% dari nilai limit
+                    ketentuan dan tunggu giliran bid
                 </p>
 
             </div>
@@ -441,7 +400,7 @@
 
 
         <!-- ================================= -->
-        <!-- LANGKAH 5 - 7 -->
+        <!-- HASIL LELANG -->
         <!-- ================================= -->
 
         <div class="auction-result">
@@ -462,10 +421,10 @@
 
             <div class="auction-result-grid">
 
-                <!-- LANGKAH 6 - TIDAK MENANG -->
+                <!-- TIDAK MENANG -->
                 <div class="result-card">
 
-                    <div class="result-number red">6</div>
+                    <div class="result-number red">5</div>
 
                     <div class="result-label">
 
@@ -475,26 +434,26 @@
 
                         <div class="result-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                <path d="M3 21h18v-2H3v2zm2-4h14l-1-2H6l-1 2zm2-4h10V5H7v8zm-3-9h16V2H4v2zm7 0h2v9h-2V4z"/>
+                                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm3.54 12.12-1.41 1.41L12 13.41l-2.12 2.12-1.41-1.41L10.59 12 8.47 9.88l1.41-1.41L12 10.59l2.12-2.12 1.41 1.41L13.41 12z"/>
                             </svg>
                         </div>
 
                     </div>
 
-                    <h3>KPKNL</h3>
+                    <h3>Belum Berhasil</h3>
 
                     <p>
-                        Peserta datang ke KPKNL untuk mengambil uang jaminan
-                        tanpa dikenakan potongan.
+                        Jika penawaran kalah atau waktu lelang berakhir,
+                        kamu bisa mengikuti lelang barang lainnya.
                     </p>
 
                 </div>
 
 
-                <!-- LANGKAH 6 - MENANG -->
+                <!-- MENANG -->
                 <div class="result-card">
 
-                    <div class="result-number green">6</div>
+                    <div class="result-number green">5</div>
 
                     <div class="result-label">
 
@@ -504,10 +463,11 @@
 
                     </div>
 
-                    <h3>Pelunasan</h3>
+                    <h3>Pembayaran &amp; Koordinasi</h3>
 
                     <p>
-                        Pelunasan maksimal H+5 untuk mendapatkan risalah lelang.
+                        Selesaikan pembayaran di menu Won Auctions dan hubungi
+                        penjual melalui fitur chat untuk proses transaksi.
                     </p>
 
                 </div>

@@ -1,201 +1,200 @@
-
 @extends('frontend.layouts.app')
 
 @section('title', 'Tentang Kami - E-Auction')
 
 @push('styles')
-<style>
-    /* ABOUT HERO */
-    .about-hero {
-        background: #e8f5ec;
-        border-radius: 12px;
-        padding: 65px 55px;
-        margin-top: 35px;
-    }
-
-    .about-label {
-        display: inline-block;
-        background: #d1f4d1;
-        color: #0aad0a;
-        padding: 8px 15px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        margin-bottom: 20px;
-    }
-
-    .about-hero h1 {
-        font-size: 42px;
-        font-weight: 700;
-        line-height: 1.2;
-        color: #1f2937;
-        margin-bottom: 20px;
-    }
-
-    .about-hero p {
-        color: #6b7280;
-        font-size: 16px;
-        line-height: 1.8;
-        max-width: 550px;
-    }
-
-    .about-hero img {
-        width: 100%;
-        max-width: 430px;
-        margin: auto;
-    }
-
-    /* ABOUT CONTENT */
-    .about-section {
-        padding: 65px 0;
-    }
-
-    .about-heading {
-        font-size: 28px;
-        font-weight: 700;
-        color: #1f2937;
-        margin-bottom: 15px;
-    }
-
-    .about-description {
-        color: #6b7280;
-        font-size: 15px;
-        line-height: 1.9;
-    }
-
-    /* FEATURE CARD */
-    .about-card {
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        padding: 28px 22px;
-        height: 100%;
-        transition: all 0.3s ease;
-        background: #ffffff;
-    }
-
-    .about-card:hover {
-        border-color: #0aad0a;
-        transform: translateY(-4px);
-        box-shadow: 0 5px 18px rgba(10, 173, 10, 0.08);
-    }
-
-    .about-card-icon {
-        width: 55px;
-        height: 55px;
-        border-radius: 12px;
-        background: #e8f5ec;
-        color: #0aad0a;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 18px;
-    }
-
-    .about-card-icon svg {
-        width: 28px;
-        height: 28px;
-    }
-
-    .about-card h3 {
-        font-size: 17px;
-        font-weight: 700;
-        color: #1f2937;
-        margin-bottom: 10px;
-    }
-
-    .about-card p {
-        font-size: 14px;
-        line-height: 1.8;
-        color: #7c8798;
-        margin-bottom: 0;
-    }
-
-    /* VISION MISSION */
-    .about-highlight {
-        background: #f9fafb;
-        border-radius: 12px;
-        padding: 35px;
-        height: 100%;
-    }
-
-    .about-highlight h3 {
-        font-size: 20px;
-        font-weight: 700;
-        color: #0aad0a;
-        margin-bottom: 15px;
-    }
-
-    .about-highlight p,
-    .about-highlight li {
-        color: #6b7280;
-        font-size: 14px;
-        line-height: 1.9;
-    }
-
-    .about-highlight ul {
-        padding-left: 20px;
-        list-style: disc;
-    }
-
-    /* CTA */
-    .about-cta {
-        background: #0aad0a;
-        border-radius: 12px;
-        padding: 45px 25px;
-        text-align: center;
-        margin-bottom: 65px;
-    }
-
-    .about-cta h2 {
-        color: #ffffff;
-        font-size: 27px;
-        font-weight: 700;
-        margin-bottom: 12px;
-    }
-
-    .about-cta p {
-        color: #e8ffe8;
-        font-size: 14px;
-        margin-bottom: 22px;
-    }
-
-    .about-cta a {
-        display: inline-block;
-        background: #ffffff;
-        color: #0aad0a;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    .about-cta a:hover {
-        background: #f3f4f6;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 767px) {
+    <style>
+        /* ABOUT HERO */
         .about-hero {
-            padding: 35px 25px;
+            background: #e8f5ec;
+            border-radius: 12px;
+            padding: 65px 55px;
+            margin-top: 35px;
+        }
+
+        .about-label {
+            display: inline-block;
+            background: #d1f4d1;
+            color: #0aad0a;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
         }
 
         .about-hero h1 {
-            font-size: 30px;
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #1f2937;
+            margin-bottom: 20px;
         }
 
+        .about-hero p {
+            color: #6b7280;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 550px;
+        }
+
+        .about-hero img {
+            width: 100%;
+            max-width: 430px;
+            margin: auto;
+        }
+
+        /* ABOUT CONTENT */
         .about-section {
-            padding: 40px 0;
+            padding: 65px 0;
         }
 
         .about-heading {
-            font-size: 24px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 15px;
+        }
+
+        .about-description {
+            color: #6b7280;
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        /* FEATURE CARD */
+        .about-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 28px 22px;
+            height: 100%;
+            transition: all 0.3s ease;
+            background: #ffffff;
+        }
+
+        .about-card:hover {
+            border-color: #0aad0a;
+            transform: translateY(-4px);
+            box-shadow: 0 5px 18px rgba(10, 173, 10, 0.08);
+        }
+
+        .about-card-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            background: #e8f5ec;
+            color: #0aad0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .about-card-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .about-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .about-card p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #7c8798;
+            margin-bottom: 0;
+        }
+
+        /* VISION MISSION */
+        .about-highlight {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 35px;
+            height: 100%;
+        }
+
+        .about-highlight h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0aad0a;
+            margin-bottom: 15px;
+        }
+
+        .about-highlight p,
+        .about-highlight li {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .about-highlight ul {
+            padding-left: 20px;
+            list-style: disc;
+        }
+
+        /* CTA */
+        .about-cta {
+            background: #0aad0a;
+            border-radius: 12px;
+            padding: 45px 25px;
+            text-align: center;
+            margin-bottom: 65px;
         }
 
         .about-cta h2 {
-            font-size: 22px;
+            color: #ffffff;
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 12px;
         }
-    }
-</style>
+
+        .about-cta p {
+            color: #e8ffe8;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .about-cta a {
+            display: inline-block;
+            background: #ffffff;
+            color: #0aad0a;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .about-cta a:hover {
+            background: #f3f4f6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 767px) {
+            .about-hero {
+                padding: 35px 25px;
+            }
+
+            .about-hero h1 {
+                font-size: 30px;
+            }
+
+            .about-section {
+                padding: 40px 0;
+            }
+
+            .about-heading {
+                font-size: 24px;
+            }
+
+            .about-cta h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
 @endpush
 
 @section('content')
@@ -232,11 +231,8 @@
 
                     <div class="flex justify-center">
 
-                        <img
-                            src="{{ asset('frontend/assets/images/about/about-illustration.png') }}"
-                            alt="Ilustrasi E-Auction"
-                            onerror="this.style.display='none'"
-                        >
+                        <img src="{{ asset('frontend/assets/images/about/about-illustration.png') }}"
+                            alt="Ilustrasi E-Auction" onerror="this.style.display='none'">
 
                     </div>
 
@@ -289,11 +285,9 @@
 
                     <div class="about-card">
                         <div class="about-card-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round"
-                                    stroke-linejoin="round"
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" />
                             </svg>
                         </div>
@@ -308,11 +302,9 @@
 
                     <div class="about-card">
                         <div class="about-card-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round"
-                                    stroke-linejoin="round"
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
@@ -365,12 +357,9 @@
                 <div class="about-card">
 
                     <div class="about-card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M4 6h16M4 12h16M4 18h16" />
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </div>
 
@@ -388,11 +377,9 @@
                 <div class="about-card">
 
                     <div class="about-card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round"
-                                stroke-linejoin="round"
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M9 12l2 2 4-4m5-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     </div>
@@ -411,11 +398,9 @@
                 <div class="about-card">
 
                     <div class="about-card-icon">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round"
-                                stroke-linejoin="round"
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
                                 d="M17 8h2a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2h2m10 0V6a5 5 0 00-10 0v2m10 0H7" />
                         </svg>
                     </div>
@@ -473,34 +458,6 @@
                     </ul>
 
                 </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================================= -->
-    <!-- CALL TO ACTION -->
-    <!-- ================================= -->
-
-    <section>
-
-        <div class="container">
-
-            <div class="about-cta">
-
-                <h2>Siap Mengenal Proses Lelang?</h2>
-
-                <p>
-                    Pelajari tahapan dan persiapan yang diperlukan
-                    sebelum mengikuti kegiatan lelang.
-                </p>
-
-                <a href="{{ url('/caraikut') }}">
-                    Lihat Panduan Lelang
-                </a>
 
             </div>
 

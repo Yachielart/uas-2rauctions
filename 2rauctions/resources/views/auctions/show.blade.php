@@ -7,6 +7,13 @@
         $imgUrl = \Illuminate\Support\Str::startsWith($auction->image, 'frontend/')
             ? asset($auction->image)
             : asset('storage/' . $auction->image);
+
+        $highestBid = $bids->first();
+        $isCurrentHighestBidder = auth()->check() && $highestBid && (int) $highestBid->user_id === (int) auth()->id();
+
+        $consecutiveBidMessage =
+            session('consecutive_bid_error') ??
+            'Anda sudah melakukan bid tertinggi saat ini. Untuk melakukan bid selanjutnya, tunggu ada penawar lain yang melakukan bid terlebih dahulu.';
     @endphp
 
     <section style="margin-top: 40px; margin-bottom: 64px; padding-bottom: 16px;">
@@ -19,6 +26,13 @@
             @if ($errors->any())
                 <div class="mb-4 p-3 rounded bg-red-50 border border-red-200 text-red-700 text-sm">
                     {{ $errors->first() }}
+                </div>
+            @endif
+
+            @if (session('consecutive_bid_error'))
+                <div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-sm font-medium"
+                    role="alert">
+                    {{ session('consecutive_bid_error') }}
                 </div>
             @endif
 
@@ -35,16 +49,6 @@
                     <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mt-1 mb-2">{{ $auction->name }}</h1>
                     <p class="text-sm text-gray-500 mb-4">
                         Seller: <strong>{{ '@' . $auction->seller->username }}</strong>
-                        @auth
-                            @if (
-                                !auth()->user()->isAdmin() &&
-                                    !auth()->user()->isBlocked() &&
-                                    !$isOwner &&
-                                    !in_array($auction->status, ['pending', 'rejected']))
-                                &middot; <a href="{{ route('messages.show', [$auction->id, $auction->user_id]) }}"
-                                    class="text-green-600 hover:underline">Chat Seller</a>
-                            @endif
-                        @endauth
                     </p>
 
                     <p class="text-gray-700 text-sm mb-6">{{ $auction->description }}</p>
@@ -65,14 +69,13 @@
                         </div>
                         <div class="flex justify-between gap-4">
                             <span class="text-gray-600">Closes At:</span>
-                            <span
-                                class="text-red-600 font-medium">{{ $auction->end_time->copy()->timezone('Asia/Jakarta')->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}</span>
+                            <span class="text-red-600 font-medium">{{ $auction->end_time->format('d M Y, H:i') }}</span>
                         </div>
                     </div>
 
                     @auth
                         @if (!auth()->user()->isAdmin() && !$isOwner && $auction->isOpen())
-                            <form action="{{ route('bids.store', $auction->id) }}" method="POST">
+                            <form id="placeBidForm" action="{{ route('bids.store', $auction->id) }}" method="POST">
                                 @csrf
                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                     Your Bid Amount (Min. Rp {{ number_format($minimumBid, 0, ',', '.') }})
@@ -100,7 +103,7 @@
                                         <div class="flex items-center justify-between gap-4">
                                             <span class="text-sm font-semibold text-green-700">Payment Status: Paid</span>
                                             <span class="text-xs text-gray-500">
-                                                {{ $auction->paid_at?->copy()->timezone('Asia/Jakarta')->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
+                                                {{ $auction->paid_at?->format('d M Y, H:i') }}
                                             </span>
                                         </div>
                                     @else
@@ -148,9 +151,7 @@
                                     <td class="px-4 py-2 font-medium">{{ '@' . $bid->user->username }}</td>
                                     <td class="px-4 py-2 font-bold text-green-600">Rp
                                         {{ number_format($bid->amount, 0, ',', '.') }}</td>
-                                    <td class="px-4 py-2 text-gray-500">
-                                        {{ $bid->created_at->copy()->timezone('Asia/Jakarta')->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i:s') }}
-                                    </td>
+                                    <td class="px-4 py-2 text-gray-500">{{ $bid->created_at->format('d M Y, H:i:s') }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -163,4 +164,82 @@
             </div>
         </div>
     </section>
+
+    <!-- Pop-up Peringatan Harus Menunggu Bidder Lain -->
+    <div class="modal fade" id="consecutiveBidModal" tabindex="-1" aria-labelledby="consecutiveBidModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 430px; margin: 1.25rem auto;">
+            <div class="modal-content border-0 shadow-xl overflow-hidden" style="border-radius: 16px;">
+                <div class="px-5 py-4 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span
+                            class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-100 text-amber-600 shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 9v4"></path>
+                                <path d="M12 17h.01"></path>
+                                <path
+                                    d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                                </path>
+                            </svg>
+                        </span>
+                        <h5 class="modal-title font-bold text-gray-900 text-base mb-0" id="consecutiveBidModalLabel">
+                            Informasi Bid
+                        </h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="px-5 py-4 text-sm text-gray-600 leading-relaxed bg-white">
+                    <p id="consecutiveBidMessage" class="mb-0">
+                        {{ $consecutiveBidMessage }}
+                    </p>
+                </div>
+
+                <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end">
+                    <button type="button"
+                        class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition cursor-pointer"
+                        data-bs-dismiss="modal">
+                        Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bidForm = document.getElementById('placeBidForm');
+            const modalEl = document.getElementById('consecutiveBidModal');
+            const msgEl = document.getElementById('consecutiveBidMessage');
+            const isHighestBidder = @json($isCurrentHighestBidder);
+            const popupMessage = @json($consecutiveBidMessage);
+            const hasServerError = @json((bool) session('consecutive_bid_error'));
+
+            function showBidPopup(text) {
+                if (msgEl) {
+                    msgEl.textContent = text || popupMessage;
+                }
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                } else {
+                    alert(text || popupMessage);
+                }
+            }
+
+            if (bidForm) {
+                bidForm.addEventListener('submit', function(e) {
+                    if (isHighestBidder) {
+                        e.preventDefault();
+                        showBidPopup(popupMessage);
+                    }
+                });
+            }
+
+            if (hasServerError) {
+                showBidPopup(popupMessage);
+            }
+        });
+    </script>
 @endsection
