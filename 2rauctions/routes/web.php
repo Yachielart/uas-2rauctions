@@ -134,7 +134,7 @@ Route::middleware(['auth', 'not.blocked', 'role:user'])->group(function () {
     Route::post('/auctions/{auction}/payment', [PaymentController::class, 'pay'])
         ->name('payments.pay');
 
-    // Private Chat
+       // Private Chat
     Route::get('/messages', [MessageController::class, 'index'])
         ->name('messages.index');
 
@@ -144,7 +144,12 @@ Route::middleware(['auth', 'not.blocked', 'role:user'])->group(function () {
     Route::post('/auctions/{auction}/chat/{user}', [MessageController::class, 'store'])
         ->name('messages.store');
 
-    // Profile & Password
+});
+
+/* ---------- Profile & Password ---------- */
+
+Route::middleware(['auth', 'not.blocked'])->group(function () {
+
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -153,6 +158,7 @@ Route::middleware(['auth', 'not.blocked', 'role:user'])->group(function () {
 
     Route::put('/profile/password', [PasswordController::class, 'update'])
         ->name('profile.password');
+
 });
 
 /* ---------- Admin ---------- */
