@@ -165,6 +165,7 @@ class AuctionManagementTest extends TestCase
     }
 
     // Helper untuk membuat lelang dummy
+   // Helper untuk membuat lelang dummy (UTC)
     private function createAuction(
         User $seller,
         string $status = 'pending'
@@ -172,6 +173,8 @@ class AuctionManagementTest extends TestCase
         $auction = $seller->auctions()->create(
             $this->auctionData([
                 'image' => 'auctions/test.png',
+                'start_time' => now()->addHour(),
+                'end_time' => now()->addHours(2),
             ])
         );
 
@@ -182,7 +185,7 @@ class AuctionManagementTest extends TestCase
         return $auction;
     }
 
-    // Helper untuk data input lelang
+    // Helper untuk data input lelang (WIB)
     private function auctionData(array $overrides = []): array
     {
         return array_replace([
@@ -190,8 +193,8 @@ class AuctionManagementTest extends TestCase
             'category' => 'Elektronik',
             'description' => 'Barang untuk automated testing',
             'starting_price' => 500000,
-            'start_time' => now()->addHour()->toDateTimeString(),
-            'end_time' => now()->addHours(2)->toDateTimeString(),
+            'start_time' => now()->timezone('Asia/Jakarta')->addHour()->format('Y-m-d\TH:i'),
+            'end_time' => now()->timezone('Asia/Jakarta')->addHours(2)->format('Y-m-d\TH:i'),
         ], $overrides);
     }
 }

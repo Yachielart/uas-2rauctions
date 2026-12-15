@@ -25,8 +25,7 @@ class AuthenticationTest extends TestCase
             'role' => 'user',
         ]);
 
-        $response = $this->actingAs($user)->get('/admin');
-
+        $response = $this->actingAs($user)->get(route('admin.dashboard'));
         $response->assertForbidden();
     }
 

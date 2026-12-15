@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\Admin\AuctionVerificationController;
@@ -11,75 +12,181 @@ use App\Http\Controllers\BidController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MyAuctionController;
 use App\Http\Controllers\PaymentController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Auction;
+use Illuminate\Support\Facades\Route;
+
+/* ---------- Public ---------- */
 
 Route::redirect('/', '/auctions')->name('home');
 
-/* ---------- Autentikasi ---------- */
+Route::get('/auctions', [AuctionController::class, 'index'])
+    ->name('auctions.index');
+
+Route::get('/auctions/{auction}', [AuctionController::class, 'show'])
+    ->whereNumber('auction')
+    ->name('auctions.show');
+
+// Halaman tambahan frontend Ali
+Route::view('/about', 'frontend.about')->name('about');
+
+Route::view('/how-it-works', 'frontend.caraikut')->name('panduan');
+
+Route::view('/contact', 'frontend.contact')->name('contact');
+
+// Pengiriman contact dinonaktifkan sementara
+Route::post('/contact', function () {
+    abort(503, 'Fitur pengiriman pesan kontak belum tersedia.');
+})->name('contact.store');
+
+/* ---------- Authentication ---------- */
+
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:5,1');;
-    Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+
+    Route::get('/register', [RegisterController::class, 'create'])
+        ->name('register');
+
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:5,1');
+
+    Route::get('/login', [LoginController::class, 'create'])
+        ->name('login');
+
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:10,1');
 });
 
-Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
-/* ---------- Publik (katalog lelang) ---------- */
-Route::get('/auctions', [AuctionController::class, 'index'])->name('auctions.index');
-Route::get('/auctions/{auction}', [AuctionController::class, 'show'])->whereNumber('auction')->name('auctions.show');
+/* ---------- Authenticated Users ---------- */
 
-/* ---------- User login & tidak diblokir ---------- */
 Route::middleware(['auth', 'not.blocked', 'role:user'])->group(function () {
 
-    // Auction Management (penjual)
+    // Auction Management
     Route::prefix('my-auctions')->name('my-auctions.')->group(function () {
-        Route::get('/', [MyAuctionController::class, 'index'])->name('index');
-        Route::get('/create', [MyAuctionController::class, 'create'])->name('create');
-        Route::post('/', [MyAuctionController::class, 'store'])->name('store');
-        Route::get('/{auction}/edit', [MyAuctionController::class, 'edit'])->name('edit');
-        Route::put('/{auction}', [MyAuctionController::class, 'update'])->name('update');
-        Route::patch('/{auction}/cancel', [MyAuctionController::class, 'cancel'])->name('cancel');
+
+        Route::get('/', [MyAuctionController::class, 'index'])
+            ->name('index');
+
+        Route::get('/create', [MyAuctionController::class, 'create'])
+            ->name('create');
+
+        Route::post('/', [MyAuctionController::class, 'store'])
+            ->name('store');
+
+        Route::get('/{auction}/edit', [MyAuctionController::class, 'edit'])
+            ->name('edit');
+
+        Route::put('/{auction}', [MyAuctionController::class, 'update'])
+            ->name('update');
+
+        Route::patch('/{auction}/cancel', [MyAuctionController::class, 'cancel'])
+            ->name('cancel');
     });
 
     // Bidding
-    Route::post('/auctions/{auction}/bids', [BidController::class, 'store'])->name('bids.store');
+    Route::post('/auctions/{auction}/bids', [BidController::class, 'store'])
+        ->name('bids.store');
 
-    // Settlement (pemenang & hasil penjualan)
-    Route::get('/my-wins', [AuctionSettlementController::class, 'wins'])->name('settlement.wins');
-    Route::get('/my-sales', [AuctionSettlementController::class, 'sales'])->name('settlement.sales');
+    // Settlement
+    Route::get('/my-wins', [AuctionSettlementController::class, 'wins'])
+        ->name('settlement.wins');
 
-    // Simulasi pembayaran
-    Route::get('/auctions/{auction}/payment', [PaymentController::class, 'show'])->name('payments.show');
-    Route::post('/auctions/{auction}/payment', [PaymentController::class, 'pay'])->name('payments.pay');
+    Route::get('/my-sales', [AuctionSettlementController::class, 'sales'])
+        ->name('settlement.sales');
 
-    // Private chat
-    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
-    Route::get('/auctions/{auction}/chat/{user}', [MessageController::class, 'show'])->name('messages.show');
-    Route::post('/auctions/{auction}/chat/{user}', [MessageController::class, 'store'])->name('messages.store');
+    // Payment
+    Route::get('/auctions/{auction}/payment', [PaymentController::class, 'show'])
+        ->name('payments.show');
 
-    // Profil & password
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [PasswordController::class, 'update'])->name('profile.password');
+    Route::post('/auctions/{auction}/payment', [PaymentController::class, 'pay'])
+        ->name('payments.pay');
+
+    // Private Chat
+    Route::get('/messages', [MessageController::class, 'index'])
+        ->name('messages.index');
+
+    Route::get('/auctions/{auction}/chat/{user}', [MessageController::class, 'show'])
+        ->name('messages.show');
+
+    Route::post('/auctions/{auction}/chat/{user}', [MessageController::class, 'store'])
+        ->name('messages.store');
+
+    // Profile & Password
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::put('/profile/password', [PasswordController::class, 'update'])
+        ->name('profile.password');
 });
 
 /* ---------- Admin ---------- */
-Route::middleware(['auth', 'not.blocked', 'role:admin'])
-    ->prefix('admin')->name('admin.')
-    ->group(function () {
-        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        // User Management & Permanent Ban
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
-        Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
-        Route::post('/users/{user}/block', [UserController::class, 'block'])->name('users.block');
+Route::middleware(['auth', 'not.blocked', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+       // Dashboard
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+        // User Management
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        // User Management
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::get('/user', [UserController::class, 'index'])
+            ->name('user.index');
+
+        Route::get('/users/{user}', [UserController::class, 'show'])
+            ->name('users.show');
+
+        Route::post('/users/{user}/block', [UserController::class, 'block'])
+            ->name('users.block');
 
         // Auction Verification
-        Route::get('/verifications', [AuctionVerificationController::class, 'index'])->name('verifications.index');
-        Route::get('/verifications/{auction}', [AuctionVerificationController::class, 'show'])->name('verifications.show');
-        Route::post('/verifications/{auction}/approve', [AuctionVerificationController::class, 'approve'])->name('verifications.approve');
-        Route::post('/verifications/{auction}/reject', [AuctionVerificationController::class, 'reject'])->name('verifications.reject');
+        Route::get('/verifications', [AuctionVerificationController::class, 'index'])
+            ->name('verifications.index');
+
+        Route::get('/barang', [AuctionVerificationController::class, 'index'])
+            ->name('barang.index');
+
+        Route::get('/verifications/{auction}', [AuctionVerificationController::class, 'show'])
+            ->name('verifications.show');
+
+        Route::post('/verifications/{auction}/approve', [AuctionVerificationController::class, 'approve'])
+            ->name('verifications.approve');
+
+        Route::post('/verifications/{auction}/reject', [AuctionVerificationController::class, 'reject'])
+            ->name('verifications.reject');
+
+        // Daftar Pemenang Lelang
+        Route::get('/pemenang', function () {
+
+            $winners = Auction::with([
+                'seller:id,name,username',
+                'winningBid.user:id,name,username,email',
+            ])
+                ->where('status', 'sold')
+                ->latest('end_time')
+                ->paginate(15);
+
+            return view('admin.pemenang.index', compact('winners'));
+
+        })->name('pemenang.index');
+
+        // Contact admin dinonaktifkan sementara
+        Route::get('/contact', function () {
+            abort(503, 'Fitur pesan kontak belum tersedia.');
+        })->name('contact.index');
     });

@@ -31,8 +31,8 @@ class AuctionVerificationTest extends TestCase
                 base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aG1sAAAAASUVORK5CYII=')
             ),
             'starting_price' => 500000,
-            'start_time' => now()->addHour()->toDateTimeString(),
-            'end_time' => now()->addHours(2)->toDateTimeString(),
+            'start_time' => now()->timezone('Asia/Jakarta')->addHour()->format('Y-m-d\TH:i'),
+            'end_time' => now()->timezone('Asia/Jakarta')->addHours(2)->format('Y-m-d\TH:i'),
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -140,6 +140,102 @@ class AuctionVerificationTest extends TestCase
 
         $this->assertSame('approved', $auction->refresh()->status);
     }
+
+    // Input WIB disimpan sebagai UTC
+public function test_auction_schedule_is_stored_in_utc(): void
+{
+    Storage::fake('public');
+
+    $this->travelTo(
+        \Illuminate\Support\Carbon::parse('2026-12-15 07:00:00', 'UTC')
+    );
+
+    $seller = User::factory()->create([
+        'role' => 'user',
+    ]);
+
+    $response = $this->actingAs($seller)->post(
+        route('my-auctions.store'),
+        $this->timezoneAuctionData()
+    );
+
+    $response->assertSessionHasNoErrors();
+    $response->assertRedirect(route('my-auctions.index'));
+
+    $this->assertDatabaseHas('auctions', [
+        'name' => 'Testing Timezone',
+        'start_time' => '2026-12-15 08:00:00',
+        'end_time' => '2026-12-15 09:00:00',
+        'status' => 'pending',
+    ]);
+}
+
+// Waktu mulai yang sudah lewat ditolak
+public function test_auction_cannot_start_in_the_past(): void
+{
+    Storage::fake('public');
+
+    $this->travelTo(
+        \Illuminate\Support\Carbon::parse('2026-12-15 07:00:00', 'UTC')
+    );
+
+    $seller = User::factory()->create([
+        'role' => 'user',
+    ]);
+
+    $response = $this->actingAs($seller)->post(
+        route('my-auctions.store'),
+        $this->timezoneAuctionData([
+            'start_time' => '2026-12-15T13:00',
+        ])
+    );
+
+    $response->assertSessionHasErrors('start_time');
+
+    $this->assertDatabaseCount('auctions', 0);
+}
+
+// Waktu selesai harus setelah waktu mulai
+public function test_auction_end_time_must_be_after_start_time(): void
+{
+    Storage::fake('public');
+
+    $this->travelTo(
+        \Illuminate\Support\Carbon::parse('2026-12-15 07:00:00', 'UTC')
+    );
+
+    $seller = User::factory()->create([
+        'role' => 'user',
+    ]);
+
+    $response = $this->actingAs($seller)->post(
+        route('my-auctions.store'),
+        $this->timezoneAuctionData([
+            'end_time' => '2026-12-15T14:30',
+        ])
+    );
+
+    $response->assertSessionHasErrors('end_time');
+
+    $this->assertDatabaseCount('auctions', 0);
+}
+
+// Helper input lelang dengan timezone WIB
+private function timezoneAuctionData(array $overrides = []): array
+{
+    return array_replace([
+        'name' => 'Testing Timezone',
+        'category' => 'Elektronik',
+        'description' => 'Pengujian konversi timezone',
+        'starting_price' => 100000,
+        'image' => UploadedFile::fake()->createWithContent(
+            'test.png',
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aG1sAAAAASUVORK5CYII=')
+        ),
+        'start_time' => '2026-12-15T15:00',
+        'end_time' => '2026-12-15T16:00',
+    ], $overrides);
+}
 
     // Helper untuk membuat data lelang dummy
     private function createAuction(): Auction
