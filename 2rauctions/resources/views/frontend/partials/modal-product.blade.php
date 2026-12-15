@@ -49,7 +49,7 @@
                     <div class="mb-3">
                         <label for="auctionPrice" class="mb-2 block text-sm font-medium text-gray-800">Starting Price
                             (Rp)</label>
-                        <input type="number" id="auctionPrice" name="starting_price" min="1000" step="1000"
+                        <input type="number" id="auctionPrice" name="starting_price" min="1000" step="1"
                             value="{{ old('starting_price') }}"
                             class="form-control border border-gray-300 text-gray-900 rounded-lg focus:shadow-[0_0_0_.25rem_rgba(10,173,10,.25)] focus:ring-green-600 focus:border-green-600 block p-2.5 w-full text-base"
                             placeholder="Enter starting price" required />

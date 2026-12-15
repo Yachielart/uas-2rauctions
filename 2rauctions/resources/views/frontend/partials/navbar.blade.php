@@ -1,13 +1,14 @@
 <header class="border-b bg-white">
-    <!-- Baris Atas: Logo, Search, Ikon -->
+    <!-- Baris Atas: Logo, Search, Ikon User -->
     <div class="pt-5 pb-3">
         <div class="container">
             <div class="flex flex-wrap w-full items-center justify-between">
                 <!-- Logo -->
                 <div class="lg:w-1/6 md:w-1/2 w-2/5">
                     <a class="navbar-brand" href="{{ route('home') }}">
-<img src="{{ asset('frontend/assets/images/logo/2rauctions.svg') }}"
-    alt="2RAuctions" style="width: 150px; height: auto;" />                    </a>
+                        <img src="{{ asset('frontend/assets/images/logo/freshcart-logo.svg') }}"
+                            alt="2RAuctions Logo" />
+                    </a>
                 </div>
 
                 <!-- Search Bar -->
@@ -19,11 +20,11 @@
                                 class="border border-gray-300 text-gray-900 rounded-lg focus:shadow-[0_0_0_.25rem_rgba(10,173,10,.25)] focus:ring-green-600 focus:ring-0 focus:border-green-600 block p-2 px-3 w-full text-base"
                                 type="search" name="q" value="{{ request('q') }}"
                                 placeholder="Search for products" id="searchProducts" />
-                            <button class="absolute right-0 top-0 p-3 text-gray-600 hover:text-green-600"
-                                type="submit">
+                            <button class="absolute right-0 top-0 p-3 text-gray-600 hover:text-green-600" type="submit">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search"
                                     width="16" height="16" viewBox="0 0 24 24" stroke-width="2"
-                                    stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    stroke="currentColor" fill="none" stroke-linecap="round"
+                                    stroke-linejoin="round">
                                     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                     <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
                                     <path d="M21 21l-6 -6" />
@@ -33,72 +34,13 @@
                     </form>
                 </div>
 
-                <!-- Ikon Kanan Atas (Watchlist / User / Won Items) -->
+                <!-- Ikon Kanan Atas: Hanya Ikon User -->
                 <div class="lg:w-1/5 text-end md:w-1/2 w-3/5">
-                    <div class="flex gap-7 items-center justify-end">
-                        <!-- Ikon Heart -> Lelang Saya / Watchlist -->
-                        <div>
-                            <a href="{{ auth()->check() ? route('my-auctions.index') : '#!' }}"
-                                @guest data-bs-toggle="modal" data-bs-target="#userModal" @endguest
-                                class="relative text-gray-600 hover:text-green-600" title="My Auctions">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-heart"
-                                    width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                                    stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path
-                                        d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
-                                </svg>
-                                <span
-                                    class="absolute top-0 -mt-1 left-full rounded-full h-5 w-5 -ml-2 bg-green-600 text-white text-center font-semibold text-xs leading-5">
-                                    {{ auth()->check() ? \App\Models\Auction::where('user_id', auth()->id())->count() : 0 }}
-                                </span>
-                            </a>
-                        </div>
-
-                        <!-- Ikon User -> Modal Sign In (Guest) atau Dropdown Akun (Auth) -->
-                        <div>
-                            @auth
-                                <div class="dropdown inline-block">
-                                    <a href="#!" class="text-gray-700 inline-flex items-center gap-1.5 font-medium"
-                                        data-bs-toggle="dropdown" aria-expanded="false">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user"
-                                            width="22" height="22" viewBox="0 0 24 24" stroke-width="2"
-                                            stroke="currentColor" fill="none" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
-                                            <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
-                                        </svg>
-                                        <span class="hidden md:inline text-sm">{{ auth()->user()->username }}</span>
-                                    </a>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        @if (auth()->user()->isAdmin())
-                                            <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Admin
-                                                    Dashboard</a></li>
-                                        @else
-                                            <li><a class="dropdown-item" href="{{ route('my-auctions.index') }}">My
-                                                    Auctions</a></li>
-                                            <li><a class="dropdown-item" href="{{ route('settlement.wins') }}">Won
-                                                    Auctions</a></li>
-                                            <li><a class="dropdown-item" href="{{ route('settlement.sales') }}">Sold
-                                                    Auctions</a></li>
-                                            <li><a class="dropdown-item" href="{{ route('messages.index') }}">Messages</a>
-                                            </li>
-                                        @endif
-                                        <li>
-                                            <hr class="dropdown-divider">
-                                        </li>
-                                        <li>
-                                            <form action="{{ route('logout') }}" method="POST">
-                                                @csrf
-                                                <button type="submit" class="dropdown-item text-red-600">Sign Out</button>
-                                            </form>
-                                        </li>
-                                    </ul>
-                                </div>
-                            @else
-                                <a href="#!" class="text-gray-600 hover:text-green-600" data-bs-toggle="modal"
-                                    data-bs-target="#userModal" title="Sign In">
+                    <div class="flex items-center justify-end">
+                        @auth
+                            <div class="dropdown inline-block">
+                                <a href="#!" class="text-gray-700 hover:text-green-600 inline-flex items-center gap-1.5 font-medium"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user"
                                         width="22" height="22" viewBox="0 0 24 24" stroke-width="2"
                                         stroke="currentColor" fill="none" stroke-linecap="round"
@@ -107,30 +49,55 @@
                                         <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
                                         <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
                                     </svg>
+                                    <span class="hidden md:inline text-sm">{{ auth()->user()->username }}</span>
                                 </a>
-                            @endauth
-                        </div>
-
-                        <!-- Ikon Bag -> Lelang Dimenangkan -->
-                        <div>
-                            <a href="{{ auth()->check() ? route('settlement.wins') : '#!' }}"
-                                @guest data-bs-toggle="modal" data-bs-target="#userModal" @endguest
-                                class="text-gray-600 hover:text-green-600 relative inline-block" title="Won Auctions">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="icon icon-tabler icon-tabler-shopping-bag" width="24" height="24"
-                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @if (auth()->user()->isAdmin())
+                                        <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Admin Dashboard</a></li>
+                                    @else
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('my-auctions.*') ? 'active' : '' }}"
+                                                href="{{ route('my-auctions.index') }}">My Auctions</a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('settlement.wins') ? 'active' : '' }}"
+                                                href="{{ route('settlement.wins') }}">Won Auctions</a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('settlement.sales') ? 'active' : '' }}"
+                                                href="{{ route('settlement.sales') }}">Sold Auctions</a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item {{ request()->routeIs('contact') ? 'active' : '' }}"
+                                                href="{{ route('contact') }}">Messages</a>
+                                        </li>
+                                    @endif
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}"
+                                            href="{{ route('profile.edit') }}">Profil Saya</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{{ route('logout') }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="dropdown-item text-red-600">Sign Out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        @else
+                            <a href="#!" class="text-gray-600 hover:text-green-600 inline-flex items-center gap-1.5"
+                                data-bs-toggle="modal" data-bs-target="#userModal" title="Sign In">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user"
+                                    width="22" height="22" viewBox="0 0 24 24" stroke-width="2"
+                                    stroke="currentColor" fill="none" stroke-linecap="round"
+                                    stroke-linejoin="round">
                                     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path
-                                        d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304z" />
-                                    <path d="M9 11v-5a3 3 0 0 1 6 0v5" />
+                                    <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+                                    <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
                                 </svg>
-                                <span id="cartCount"
-                                    class="absolute top-0 -mt-1 left-full rounded-full h-5 w-5 -ml-3 bg-green-600 text-white text-center font-semibold text-xs leading-5">
-                                    {{ auth()->check() ? \App\Models\Auction::whereHas('winningBid', fn($q) => $q->where('user_id', auth()->id()))->count() : 0 }}
-                                </span>
                             </a>
-                        </div>
+                        @endauth
                     </div>
                 </div>
             </div>
@@ -179,19 +146,10 @@
                             href="{{ route('contact') }}">Contact</a>
                     </li>
                     @auth
-                        @if (!auth()->user()->isAdmin() && !auth()->user()->isBlocked())
+                        @if (!auth()->user()->isAdmin())
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('my-auctions.*') ? 'active font-semibold text-green-600' : 'hover:text-green-600' }}"
                                     href="{{ route('my-auctions.index') }}">My Auctions</a>
-                            </li>
-
-                            {{-- Menu Messages --}}
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('messages.*') ? 'active font-semibold text-green-600' : 'hover:text-green-600' }}"
-                                    href="{{ route('messages.index') }}">
-                                    <i class="ti ti-message-circle"></i>
-                                    Messages
-                                </a>
                             </li>
                         @endif
                     @endauth

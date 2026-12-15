@@ -10,15 +10,40 @@ use Illuminate\Support\Facades\DB;
 class AuctionVerificationController extends Controller
 {
     /** Daftar lelang yang menunggu verifikasi */
-    public function index()
-    {
-        $auctions = Auction::with('seller:id,username')
-            ->where('status', 'pending')
-            ->oldest()
-            ->paginate(15);
+   public function index(Request $request)
+{
+    $status = $request->query('status');
 
-        return view('admin.verifications.index', compact('auctions'));
+    $allowedStatuses = [
+        'pending', 'approved', 'rejected',
+        'sold', 'cancelled', 'unsold'
+    ];
+
+    $query = Auction::with([
+        'seller:id,name,username',
+        'winningBid.user:id,username'
+    ])->latest();
+
+    if (in_array($status, $allowedStatuses, true)) {
+        $query->where('status', $status);
     }
+
+    $auctions = $query->paginate(15)->withQueryString();
+
+    $counts = [
+        'all' => Auction::count(),
+        'pending' => Auction::where('status', 'pending')->count(),
+        'approved' => Auction::where('status', 'approved')->count(),
+        'sold' => Auction::where('status', 'sold')->count(),
+        'rejected' => Auction::where('status', 'rejected')->count(),
+    ];
+
+    $viewName = $request->routeIs('admin.barang.*')
+        ? 'admin.barang.index'
+        : 'admin.verifications.index';
+
+    return view($viewName, compact('auctions', 'status', 'counts'));
+}
 
     public function show(Auction $auction)
     {

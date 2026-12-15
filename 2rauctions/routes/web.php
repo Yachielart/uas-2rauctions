@@ -16,6 +16,9 @@ use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Auction;
 use Illuminate\Support\Facades\Route;
+use App\Models\Message;
+use App\Models\User;
+use Illuminate\Http\Request;
 
 /* ---------- Public ---------- */
 
@@ -36,9 +39,35 @@ Route::view('/how-it-works', 'frontend.caraikut')->name('panduan');
 Route::view('/contact', 'frontend.contact')->name('contact');
 
 // Pengiriman contact dinonaktifkan sementara
-Route::post('/contact', function () {
-    abort(503, 'Fitur pengiriman pesan kontak belum tersedia.');
-})->name('contact.store');
+Route::post('/contact', function (Request $request) {
+    $data = $request->validate([
+        'name'     => ['required', 'string', 'max:100'],
+        'email'    => ['required', 'email', 'max:150'],
+        'category' => ['required', 'string', 'max:100'],
+        'subject'  => ['required', 'string', 'max:150'],
+        'message'  => ['required', 'string', 'max:1000'],
+    ]);
+
+    $admin = User::where('role', 'admin')->first();
+    $auction = Auction::first();
+    $sender = auth()->user();
+
+    if (!$admin || !$auction) {
+        return back()->withErrors([
+            'message' => 'Pesan belum dapat dikirim.'
+        ])->withInput();
+    }
+
+    Message::forceCreate([
+        'auction_id'  => $auction->id,
+        'sender_id'   => $sender->id,
+        'receiver_id' => $admin->id,
+        'message'     => "[{$data['category']} - {$data['subject']}] ({$data['name']} <{$data['email']}>) {$data['message']}",
+    ]);
+
+    return back()->with('success', 'Pesan Anda berhasil dikirim ke admin!');
+})->middleware(['auth', 'not.blocked', 'role:user', 'throttle:5,1'])
+    ->name('contact.store');
 
 /* ---------- Authentication ---------- */
 
@@ -187,6 +216,15 @@ Route::middleware(['auth', 'not.blocked', 'role:admin'])
 
         // Contact admin dinonaktifkan sementara
         Route::get('/contact', function () {
-            abort(503, 'Fitur pesan kontak belum tersedia.');
-        })->name('contact.index');
+    $messages = Message::with([
+        'auction:id,name',
+        'sender:id,name,username',
+        'receiver:id,name,username'
+    ])
+        ->where('receiver_id', auth()->id())
+        ->latest()
+        ->paginate(15);
+
+    return view('admin.contact.index', compact('messages'));
+})->name('contact.index');
     });

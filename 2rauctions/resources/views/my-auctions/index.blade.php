@@ -48,8 +48,13 @@
                                     Rp {{ number_format($auction->starting_price, 0, ',', '.') }}
                                 </td>
                                 <td class="px-4 py-3 text-xs text-gray-600">
-                                    <div>Start: {{ $auction->start_time->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}</div>
-                                    <div>End: {{ $auction->end_time->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}</div>
+                                    <div>Start:
+                                        {{ $auction->start_time?->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '-' }}
+                                    </div>
+
+                                    <div>End:
+                                        {{ $auction->end_time?->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') ?? '-' }}
+                                    </div>
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($auction->status === 'pending')
@@ -60,15 +65,11 @@
                                             class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Approved</span>
                                     @elseif ($auction->status === 'rejected')
                                         <span
-                                            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                                            Rejected
-                                        </span>
+                                            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Rejected</span>
 
                                         @if ($auction->admin_note)
-                                            <div class="text-xs mt-2"
-                                                style="color: #dc2626; max-width: 200px; overflow-wrap: anywhere;">
-                                                <strong>Reason:</strong>
-                                                {{ $auction->admin_note }}
+                                            <div class="text-xs text-red-600 mt-1">
+                                                Note: {{ $auction->admin_note }}
                                             </div>
                                         @endif
                                     @elseif ($auction->status === 'sold')
@@ -76,35 +77,38 @@
                                             class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Sold</span>
                                     @else
                                         <span
-                                            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">{{ ucfirst($auction->status) }}</span>
+                                            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
+                                            {{ ucfirst($auction->status) }}
+                                        </span>
                                     @endif
                                 </td>
+
                                 <td class="px-4 py-3 text-right space-x-2">
                                     <a href="{{ route('auctions.show', $auction->id) }}"
                                         class="text-xs font-semibold text-green-600 hover:underline">
                                         View
                                     </a>
-                                    @if (in_array($auction->status, ['pending', 'rejected']))
+
+                                    @if ($auction->status === 'pending')
                                         <a href="{{ route('my-auctions.edit', $auction->id) }}"
                                             class="text-xs font-semibold text-blue-600 hover:underline">
                                             Edit
                                         </a>
-                                        {{-- Tombol pembatalan lelang --}}
-                                        @if (in_array($auction->status, ['pending', 'approved']) && $auction->bids_count == 0)
-                                            <form action="{{ route('my-auctions.cancel', $auction->id) }}" method="POST"
-                                                class="inline-block"
-                                                onsubmit="return confirm('Are you sure you want to cancel this auction?');">
+                                    @elseif ($auction->status === 'rejected')
+                                        <span class="text-xs text-gray-400 italic">Locked</span>
+                                    @endif
 
-                                                @csrf
-                                                @method('PATCH')
+                                    @if (in_array($auction->status, ['pending', 'approved']) && $auction->bids_count == 0)
+                                        <form action="{{ route('my-auctions.cancel', $auction->id) }}" method="POST"
+                                            class="inline" onsubmit="return confirm('Cancel this auction item?');">
+                                            @csrf
+                                            @method('PATCH')
 
-                                                <button type="submit" class="text-xs font-semibold hover:underline"
-                                                    style="color: #dc2626;">
-                                                    Cancel
-                                                </button>
-
-                                            </form>
-                                        @endif
+                                            <button type="submit"
+                                                class="text-xs font-semibold text-red-600 hover:underline">
+                                                Cancel
+                                            </button>
+                                        </form>
                                     @endif
                                 </td>
                             </tr>

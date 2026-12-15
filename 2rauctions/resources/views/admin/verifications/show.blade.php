@@ -1,164 +1,142 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Auction Detail - Admin')
+@section('title', 'Detail Barang Lelang - Admin')
 
 @section('content')
-    <div class="container-fluid py-4">
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">Auction Detail</h2>
-
-            <a href="{{ route('admin.verifications.index') }}" class="btn btn-outline-secondary btn-sm">
-                &larr; Back to Verifications
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Detail Barang Lelang</h2>
+            <p class="text-muted mb-0">Informasi lengkap barang, jadwal lelang, penjual, dan status verifikasi.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('admin.barang.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Barang
+            </a>
+            <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-dark btn-sm">
+                Dashboard
             </a>
         </div>
+    </div>
 
-        {{-- Pesan validasi --}}
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                {{ $errors->first() }}
-            </div>
-        @endif
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ $errors->first() }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endif
 
-                <div class="row g-4">
+    @php
+        $imgUrl = \Illuminate\Support\Str::startsWith($auction->image, 'frontend/')
+            ? asset($auction->image)
+            : asset('storage/' . $auction->image);
 
-                    {{-- Foto barang --}}
-                    <div class="col-md-5">
+        $badgeClass = match ($auction->status) {
+            'pending'   => 'bg-warning text-dark',
+            'approved'  => 'bg-success',
+            'sold'      => 'bg-primary',
+            'rejected'  => 'bg-danger',
+            'cancelled' => 'bg-secondary',
+            default     => 'bg-secondary',
+        };
+    @endphp
 
-                        @php
-                            $imgUrl = \Illuminate\Support\Str::startsWith($auction->image, 'frontend/')
-                                ? asset($auction->image)
-                                : asset('storage/' . $auction->image);
-                        @endphp
-
-                        <img src="{{ $imgUrl }}" alt="{{ $auction->name }}" class="img-fluid rounded border w-100"
-                            style="height: 320px; object-fit: contain;">
-                    </div>
-
-                    {{-- Informasi barang --}}
-                    <div class="col-md-7">
-
-                        <span class="badge bg-secondary mb-2">
-                            {{ ucfirst($auction->status) }}
-                        </span>
-
-                        <h2 class="fw-bold">{{ $auction->name }}</h2>
-
-                        <p class="text-muted">
-                            {{ $auction->category }}
-                        </p>
-
-                        <hr>
-
-                        <h5 class="fw-bold">Seller Information</h5>
-
-                        <p class="mb-1">
-                            Name: {{ $auction->seller->name }}
-                        </p>
-
-                        <p class="mb-1">
-                            Username: &#64;{{ $auction->seller->username }}
-                        </p>
-
-                        <p class="mb-3">
-                            Email: {{ $auction->seller->email }}
-                        </p>
-
-                        <hr>
-
-                        <h5 class="fw-bold">Auction Information</h5>
-
-                        <table class="table">
-                            <tr>
-                                <td>Starting Price</td>
-                                <td class="fw-bold">
-                                    Rp {{ number_format($auction->starting_price, 0, ',', '.') }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>Start Time (UTC)</td>
-                                <td>
-                                    {{ $auction->start_time->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>End Time (UTC)</td>
-                                <td>
-                                    {{ $auction->end_time->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
-                                </td>
-                            </tr>
-                        </table>
-
-                        <h5 class="fw-bold">Description</h5>
-
-                        <p style="white-space: pre-wrap;">{{ $auction->description }}</p>
-
-                    </div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body d-flex flex-column align-items-center justify-content-center p-4">
+                    <img src="{{ $imgUrl }}" alt="{{ $auction->name }}"
+                        class="img-fluid rounded border mb-3"
+                        style="max-height: 320px; object-fit: contain;">
+                    <span class="badge {{ $badgeClass }} text-uppercase px-3 py-2">
+                        {{ $auction->status }}
+                    </span>
                 </div>
+            </div>
+        </div>
 
-                <hr class="my-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="text-muted small mb-1">{{ $auction->category }}</div>
+                    <h3 class="fw-bold mb-3">{{ $auction->name }}</h3>
 
-                {{-- Form verifikasi --}}
-                @if ($auction->status === 'pending')
+                    <p class="text-secondary mb-4">{{ $auction->description ?? 'Tidak ada deskripsi barang.' }}</p>
 
-                    <h5 class="fw-bold mb-3">Verification Action</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="text-muted small">Starting Price</div>
+                                <div class="fw-bold fs-5 text-dark">
+                                    Rp {{ number_format($auction->starting_price, 0, ',', '.') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 bg-light">
+                                <div class="text-muted small">Seller</div>
+                                <div class="fw-semibold">
+                                    {{ $auction->seller->name ?? '-' }}
+                                    <span class="text-muted small">({{ '@' . ($auction->seller->username ?? '-') }})</span>
+                                </div>
+                                <div class="text-muted small">{{ $auction->seller->email ?? '-' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3">
+                                <div class="text-muted small">Start Time</div>
+                                <div class="fw-semibold">{{ optional($auction->start_time)->format('d M Y H:i') ?? '-' }}</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3">
+                                <div class="text-muted small">End Time</div>
+                                <div class="fw-semibold text-danger">{{ optional($auction->end_time)->format('d M Y H:i') ?? '-' }}</div>
+                            </div>
+                        </div>
+                    </div>
 
-                    <form action="{{ route('admin.verifications.approve', $auction->id) }}" method="POST" class="mb-4"
-                        onsubmit="return confirm('Approve this auction?');">
-
-                        @csrf
-
-                        <button type="submit" class="btn btn-success" @disabled($auction->end_time->lte(now()))>
-                            Approve Auction
-                        </button>
-
-                    </form>
-
-                    @if ($auction->end_time->lte(now()))
-                        <div class="alert alert-warning">
-                            This auction has passed its end time and cannot be approved.
+                    @if ($auction->verified_at)
+                        <div class="text-muted small mb-2">
+                            Diverifikasi pada: {{ $auction->verified_at->format('d M Y H:i') }}
                         </div>
                     @endif
-
-                    <form action="{{ route('admin.verifications.reject', $auction->id) }}" method="POST"
-                        onsubmit="return confirm('Reject this auction?');">
-
-                        @csrf
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">
-                                Rejection Reason
-                            </label>
-
-                            <textarea name="admin_note" class="form-control" rows="3" maxlength="1000"
-                                placeholder="Explain why this auction is rejected..." required>{{ old('admin_note') }}</textarea>
-                        </div>
-
-                        <button type="submit" class="btn btn-danger">
-                            Reject Auction
-                        </button>
-
-                    </form>
-                @else
-                    <div class="alert alert-info mb-0">
-                        This auction is no longer pending verification.
-                    </div>
 
                     @if ($auction->admin_note)
-                        <div class="mt-3">
-                            <strong>Admin Note:</strong>
-                            <p>{{ $auction->admin_note }}</p>
+                        <div class="alert alert-danger py-2 px-3 small mb-4">
+                            <strong>Catatan Admin:</strong> {{ $auction->admin_note }}
                         </div>
                     @endif
 
-                @endif
+                    @if ($auction->status === 'pending')
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                            <form action="{{ route('admin.verifications.approve', $auction->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-lg me-1"></i> Approve
+                                </button>
+                            </form>
 
+                            <form action="{{ route('admin.verifications.reject', $auction->id) }}" method="POST"
+                                onsubmit="var note = prompt('Alasan penolakan:'); if(!note) return false; this.querySelector('[name=admin_note]').value = note;">
+                                @csrf
+                                <input type="hidden" name="admin_note" value="">
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="bi bi-x-lg me-1"></i> Reject
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
     </div>
+</div>
 @endsection

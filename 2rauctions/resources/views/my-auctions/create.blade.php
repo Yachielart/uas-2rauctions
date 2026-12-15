@@ -42,7 +42,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Starting Price (Rp)</label>
                             <input type="number" name="starting_price" value="{{ old('starting_price') }}" min="1000"
-                                step="1000" required class="border border-gray-300 rounded-lg p-2.5 w-full text-sm">
+                                step="1" required class="border border-gray-300 rounded-lg p-2.5 w-full text-sm">
                         </div>
                     </div>
 

@@ -167,7 +167,7 @@ public function edit(Auction $auction)
     private function authorizeEditable(Auction $auction): void
     {
         abort_unless((int) $auction->user_id === (int) Auth::id(), 403);
-        abort_unless(in_array($auction->status, ['pending', 'rejected']), 403, 'Lelang yang sudah disetujui tidak dapat diedit.');
+        abort_unless($auction->status === 'pending', 403, 'Hanya lelang berstatus pending yang dapat diedit.');
     }
 
     private function validated(Request $request, bool $imageRequired): array

@@ -9,7 +9,7 @@
             : asset('storage/' . $auction->image);
     @endphp
 
-    <section class="my-10">
+    <section style="margin-top: 40px; margin-bottom: 64px; padding-bottom: 16px;">
         <div class="container">
             <div class="mb-4">
                 <a href="{{ route('auctions.index') }}" class="text-sm text-green-600 hover:underline">&larr; Back to
@@ -22,7 +22,8 @@
                 </div>
             @endif
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white border border-gray-300 rounded-lg p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white border border-gray-300 rounded-lg"
+                style="padding: 28px;">
                 <div class="flex justify-center items-center bg-gray-50 rounded-lg p-6 border"
                     style="height: 360px; overflow: hidden;">
                     <img src="{{ $imgUrl }}" alt="{{ $auction->name }}"
@@ -40,35 +41,32 @@
                                     !auth()->user()->isBlocked() &&
                                     !$isOwner &&
                                     !in_array($auction->status, ['pending', 'rejected']))
-                                &middot;
-                                <a href="{{ route('messages.show', [$auction->id, $auction->user_id]) }}"
-                                    class="text-green-600 hover:underline">
-                                    <i class="ti ti-message-circle"></i>
-                                    Chat Seller
-                                </a>
+                                &middot; <a href="{{ route('messages.show', [$auction->id, $auction->user_id]) }}"
+                                    class="text-green-600 hover:underline">Chat Seller</a>
                             @endif
                         @endauth
                     </p>
 
                     <p class="text-gray-700 text-sm mb-6">{{ $auction->description }}</p>
 
-                    <div class="bg-gray-100 rounded-lg p-4 mb-6 space-y-2 text-sm">
-                        <div class="flex justify-between">
+                    <div class="bg-gray-100 rounded-lg mb-6 text-sm" style="padding: 16px 24px;">
+                        <div class="flex justify-between gap-4" style="margin-bottom: 10px;">
                             <span class="text-gray-600">Starting Price:</span>
                             <span>Rp {{ number_format($auction->starting_price, 0, ',', '.') }}</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4" style="margin-bottom: 10px;">
                             <span class="text-gray-600">Current Highest Bid:</span>
                             <strong class="text-green-600 text-base">Rp
                                 {{ number_format($currentPrice, 0, ',', '.') }}</strong>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4" style="margin-bottom: 10px;">
                             <span class="text-gray-600">Minimum Next Bid:</span>
                             <strong class="text-gray-900">Rp {{ number_format($minimumBid, 0, ',', '.') }}</strong>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="flex justify-between gap-4">
                             <span class="text-gray-600">Closes At:</span>
-                            <span class="text-red-600 font-medium">{{ $auction->end_time->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}</span>
+                            <span
+                                class="text-red-600 font-medium">{{ $auction->end_time->copy()->timezone('Asia/Jakarta')->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}</span>
                         </div>
                     </div>
 
@@ -90,13 +88,41 @@
                                 </div>
                             </form>
                         @elseif ($auction->status === 'sold')
-                            <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-sm">
+                            <div class="rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-sm"
+                                style="padding: 12px 20px;">
                                 Auction Ended &mdash; Winner:
                                 <strong>{{ '@' . ($auction->winningBid->user->username ?? '-') }}</strong>
                             </div>
+
+                            @if ($auction->winningBid && (int) $auction->winningBid->user_id === (int) auth()->id())
+                                <div class="mt-3 rounded-lg border border-gray-200 bg-gray-50" style="padding: 14px 20px;">
+                                    @if ($auction->payment_status === 'paid')
+                                        <div class="flex items-center justify-between gap-4">
+                                            <span class="text-sm font-semibold text-green-700">Payment Status: Paid</span>
+                                            <span class="text-xs text-gray-500">
+                                                {{ $auction->paid_at?->copy()->timezone('Asia/Jakarta')->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
+                                            </span>
+                                        </div>
+                                    @else
+                                        <div class="flex items-center justify-between gap-4">
+                                            <div>
+                                                <div class="text-sm font-semibold text-gray-900">You won this auction!</div>
+                                                <div class="text-xs text-gray-500">
+                                                    Total: Rp
+                                                    {{ number_format((int) $auction->winningBid->amount, 0, ',', '.') }}
+                                                </div>
+                                            </div>
+                                            <a href="{{ route('payments.show', $auction->id) }}"
+                                                class="px-4 py-2 rounded-lg bg-green-600 text-white text-sm font-semibold hover:bg-green-700">
+                                                Pay Now
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
                         @endif
                     @else
-                        <a href="{{ route('login') }}"
+                        <a href="{{ route('login') }}" data-bs-toggle="modal" data-bs-target="#userModal"
                             class="block text-center w-full py-2.5 px-4 rounded-lg bg-green-600 text-white hover:bg-green-700 font-semibold text-sm">
                             Sign In to Place a Bid
                         </a>
@@ -105,7 +131,7 @@
             </div>
 
             <!-- Top 10 Bid History -->
-            <div class="mt-8 bg-white border border-gray-300 rounded-lg p-6">
+            <div class="mt-8 bg-white border border-gray-300 rounded-lg" style="padding: 24px 28px;">
                 <h3 class="text-lg font-bold text-gray-900 mb-4">Top Bids ({{ $bids->count() }})</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left">
@@ -122,7 +148,9 @@
                                     <td class="px-4 py-2 font-medium">{{ '@' . $bid->user->username }}</td>
                                     <td class="px-4 py-2 font-bold text-green-600">Rp
                                         {{ number_format($bid->amount, 0, ',', '.') }}</td>
-                                    <td class="px-4 py-2 text-gray-500">{{ $bid->created_at->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i:s') }}</td>
+                                    <td class="px-4 py-2 text-gray-500">
+                                        {{ $bid->created_at->copy()->timezone('Asia/Jakarta')->copy()->timezone('Asia/Jakarta')->format('d M Y, H:i:s') }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
