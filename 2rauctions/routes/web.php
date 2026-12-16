@@ -38,7 +38,7 @@ Route::view('/how-it-works', 'frontend.caraikut')->name('panduan');
 
 Route::view('/contact', 'frontend.contact')->name('contact');
 
-// Pengiriman contact dinonaktifkan sementara
+// Pengiriman pengaduan pengguna
 Route::post('/contact', function (Request $request) {
     $data = $request->validate([
         'name'     => ['required', 'string', 'max:100'],
@@ -176,10 +176,6 @@ Route::middleware(['auth', 'not.blocked', 'role:admin'])
         Route::get('/users', [UserController::class, 'index'])
             ->name('users.index');
 
-        // User Management
-        Route::get('/users', [UserController::class, 'index'])
-            ->name('users.index');
-
         Route::get('/user', [UserController::class, 'index'])
             ->name('user.index');
 
@@ -220,7 +216,7 @@ Route::middleware(['auth', 'not.blocked', 'role:admin'])
 
         })->name('pemenang.index');
 
-        // Contact admin dinonaktifkan sementara
+        // Daftar pengaduan pengguna
         Route::get('/contact', function () {
     $messages = Message::with([
         'auction:id,name',
